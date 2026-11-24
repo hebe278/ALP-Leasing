@@ -162,6 +162,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   .multi-menu .cols-quick{position:sticky; top:-6px; z-index:1; display:flex; gap:12px; background:#fff; margin:-6px -6px 4px; padding:8px 14px 6px; border-bottom:1px solid var(--border); font-size:12.5px;}
   .multi-menu label{display:flex; align-items:center; gap:8px; padding:6px 8px; font-size:13px; border-radius:5px; cursor:pointer; white-space:nowrap;}
   .multi-menu label:hover{background:#f2f4f7;}
+  .multi-menu label.multi-all{font-weight:700; border-bottom:1px solid var(--border); border-radius:5px 5px 0 0; margin-bottom:2px;}
   .multi-menu .multi-clear{display:block; width:100%; text-align:left; background:none; border:none; border-top:1px solid var(--border); margin-top:4px; padding:7px 8px 3px; font-size:12px; color:var(--text-soft); cursor:pointer; font-family:inherit;}
   select:focus, input:focus, textarea:focus{outline:2px solid #2a78d633; border-color:var(--series-1);}
   .btn{
@@ -197,6 +198,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
   }
   .card-head h2{font-size:14.5px; margin:0;}
+  .card-head h2 .title-sub{font-size:12.5px; font-weight:400; color:#a3a8ae; margin-left:10px;}
+  .card-head .unit-note{font-size:12px; color:#a3a8ae; margin-left:auto; align-self:flex-end;}
   .card-head p{margin:2px 0 0; font-size:12px; color:var(--text-soft);}
 
   .bulk-bar{
@@ -228,6 +231,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   /* 租賃收入／成本總覽：不自己直向捲動（整頁一層捲動）；間距縮小讓 12 個月＋全年合計一次看完，太窄才左右捲動且名稱欄固定 */
   .pk-bh{display:flex; align-items:center; gap:8px; position:sticky; top:-8px; z-index:1; background:#fff; padding:8px 0 3px; margin-top:2px; border-top:1px solid var(--border); font-weight:700; font-size:12.5px;}
   .pk-bh:first-child{border-top:none; margin-top:0;}
+  .pk-search{position:relative; margin-bottom:6px;}
+  .pk-search input{width:100%; padding-right:34px;}
+  .pk-search button{position:absolute; right:6px; top:50%; transform:translateY(-50%); width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:50%; background:#eef0f3; color:#555; cursor:pointer; padding:0;}
+  .pk-search button:hover{background:#dfe2e7; color:#111;}
   .pk-bh{cursor:pointer; user-select:none;}
   .pk-bh:hover{background:#f6f6f7;}
   .pk-bh .btn-link{margin-left:auto; font-weight:400; font-size:12px;}
@@ -239,6 +246,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   .fit-tbl thead th:first-child{position:sticky; z-index:2;}
   #monthlyTable thead th:first-child{left:0;}
   .fit-tbl .nm{display:inline-block; max-width:170px; white-space:normal; vertical-align:top; line-height:1.35;}
+  /* 租賃收入總覽：上方工具列＋月份標題列釘在畫面上方，資料很多往下捲也看得到是哪個月、哪個報表 */
+  #panel-monthly > .toolbar{position:sticky; top:0; z-index:30; background:var(--bg); padding:6px 0 10px; margin:-6px 0 0;}
+  #panel-monthly > .toolbar.stuck{box-shadow:0 6px 10px -8px rgba(0,0,0,.25);}
+  #panel-monthly .card{overflow:clip;}
+  @media (min-width:1100px){ #panel-monthly .table-scroll.fit-wrap{overflow-x:clip; overflow-y:clip;} }
+  #monthlyTable thead th{top:var(--mbar,52px); z-index:3; box-shadow:0 1px 0 var(--border);}
+  #monthlyTable thead th:first-child{z-index:4;}
   #monthlyTable td.nm-c1{padding-left:26px;}
   #monthlyTable td.nm-c2{padding-left:44px;}
   #monthlyTable tbody tr.zone-row td:first-child, #monthlyTable tbody tr:last-child td:first-child{position:sticky; left:0; z-index:1; background:inherit;}
@@ -386,6 +400,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   .pill-critical{background:var(--status-critical-bg); color:var(--status-critical);}
   .pill-vacant{background:var(--status-vacant-bg); color:var(--status-vacant);}
   .pill-plan{background:#e6effb; color:#2a5ea8;}
+  .pill-signing{background:#e0f3e6; color:#17703a;}
   /* 資料庫「類型」欄：三種類型各一個顏色（避開狀態用的綠／黃／紅） */
   .pill-cat-store{background:#e7e9fb; color:#3a41ad;}
   .pill-cat-equip{background:#d9f2ef; color:#0b6a62;}
@@ -395,18 +410,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   .asrs-on .lt-row{grid-template-columns:140px 130px 56px;}
   .asrs-on .lt-row [data-k="rent"],.asrs-on .lt-row [data-k="mgmt"],.asrs-on .lt-row-head span:nth-child(3),.asrs-on .lt-row-head span:nth-child(4){display:none;}
   .asrs-on label[title^="合約只寫總金額"]{display:none;}
-  .asrs-on #wrap_unit{display:none !important;}
+  .asrs-on #wrap_unit{display:flex !important; order:-16;}
   .asrs-on .form-field:has(> #f_stage){order:-20; grid-column:1 / -1;}
   .asrs-on .form-field:has(> #f_zone){order:-19;}
   .asrs-on .form-field:has(> #f_category){order:-18;}
   .asrs-on .form-field:has(> #f_client){order:-17;}
-  .asrs-on .form-field:has(> #f_area){order:-16;}
-  .asrs-on .form-field:has(> #f_start){order:-15;}
-  .asrs-on .form-field:has(> #f_end){order:-14;}
-  .asrs-on #wrap_phased{order:-13;}
-  .asrs-on #wrap_ltable{order:-12;}
-  .asrs-on #wrap_actfee{order:-11;}
-  .asrs-on #wrap_prorate{order:-10;}
+  .asrs-on .form-field:has(> #f_area){order:-15;}
+  .asrs-on #wrap_actfee{order:-14;}
+  .asrs-on .form-field:has(> #f_start){order:-13;}
+  .asrs-on .form-field:has(> #f_end){order:-12;}
+  .asrs-on #wrap_phased{order:-11;}
+  .asrs-on #wrap_ltable{order:-10;}
+  .asrs-on #wrap_prorate{order:-9;}
   #asrs_preview{margin-top:8px; padding:8px 12px; border-radius:8px; background:#fff7e8; color:#7a4a00; font-size:13px; font-weight:600;}
   .asrs-in{width:100%; min-width:64px; text-align:right; padding:3px 6px; border:1px solid var(--border); border-radius:6px; background:var(--card); color:var(--text); font:inherit; font-size:12.5px; font-variant-numeric:tabular-nums;}
   .asrs-in:focus{outline:2px solid #111; outline-offset:-1px;}
@@ -594,7 +609,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   .tp-head input[type=date]{width:136px;}
   .tp-head input[data-f=name]{width:116px !important; min-width:0;}
   .tp-head input[data-f=area]{width:78px !important;}
-  .tp-it{display:grid; grid-template-columns:minmax(120px,1fr) 108px 120px 96px 24px; gap:6px; align-items:center; margin:4px 0;}
+  .tp-it{display:grid; grid-template-columns:minmax(110px,1fr) 100px 112px 118px 24px; gap:6px; align-items:center; margin:4px 0;}
   .tp-it input, .tp-it select{padding:6px 8px; font-size:13px; width:100%; min-width:0;}
   .tp-amt{text-align:right; font-variant-numeric:tabular-nums; font-size:13px;}
   .tp-x{background:none; border:none; color:#c14343; cursor:pointer; font-size:16px; line-height:1;}
@@ -621,6 +636,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   @media (max-width:760px){ .ie-form{grid-template-columns:repeat(2, minmax(0,1fr));} }
   .imp-edited{font-size:11px; color:#1c5aa6;}
   .up-arrow{color:#c2410c; margin-right:3px; vertical-align:-1px;}
+  .up-arrow.down{color:#1c7a4a;}
+  .fc-switches{display:flex; align-items:center; gap:14px; margin-right:6px;}
+  .fc-switch{display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:13px; font-weight:600; user-select:none;}
+  .fc-switch input{position:absolute; opacity:0; pointer-events:none;}
+  .fc-track{width:32px; height:18px; border-radius:9px; background:#c9ccd1; position:relative; transition:background .15s; flex:none;}
+  .fc-track::after{content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:left .15s;}
+  .fc-switch input:checked + .fc-track{background:#111;}
+  .fc-switch input:checked + .fc-track::after{left:16px;}
+  .fc-switch input:focus-visible + .fc-track{outline:2px solid #2a5ea8; outline-offset:2px;}
+  .chg-arrow{margin-right:3px; vertical-align:-1px;}
+  .chg-arrow.up{color:#c2410c;}
+  .chg-arrow.down{color:#1c7a4a;}
   .rn-units{border:1px solid var(--border); border-radius:10px; overflow-x:auto;}
   .rn-units table{width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums;}
   .rn-units th{background:#f7f8fa; text-align:left; font-weight:600; color:var(--text-soft); padding:6px 8px; white-space:nowrap;}
@@ -714,32 +741,32 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     <div id="dbOutWrap">
     <div class="toolbar">
       <div class="multi-filter" id="dbZoneFilterBox">
-        <button type="button" class="multi-btn" id="dbZoneBtn" title="可複選：勾選要看的園區，都不勾＝全部">全部園區 <span>▾</span></button>
+        <button type="button" class="multi-btn" id="dbZoneBtn" title="可複選">全部園區 <span>▾</span></button>
         <div class="multi-menu" id="dbZoneMenu"></div>
       </div>
       <div class="multi-filter" id="dbCategoryFilter">
-        <button type="button" class="multi-btn" id="dbCategoryBtn" title="可複選：勾選要看的類型，都不勾＝全部">全部類型 <span>▾</span></button>
+        <button type="button" class="multi-btn" id="dbCategoryBtn" title="可複選">全部類型 <span>▾</span></button>
         <div class="multi-menu" id="dbCategoryMenu">
+          <label class="multi-all"><input type="checkbox" data-all> 全部</label>
           <label><input type="checkbox" value="倉儲"> 倉儲</label>
           <label><input type="checkbox" value="設備"> 設備</label>
           <label><input type="checkbox" value="停車位"> 停車位</label>
           <label><input type="checkbox" value="ASRS"> ASRS</label>
-          <button type="button" class="multi-clear" id="dbCategoryClear">清除（顯示全部）</button>
         </div>
       </div>
       <div class="multi-filter" id="dbStatusFilter">
-        <button type="button" class="multi-btn" id="dbStatusBtn" title="可複選：例如只看「生效中」＋「即將到期」，都不勾＝全部">全部狀態 <span>▾</span></button>
+        <button type="button" class="multi-btn" id="dbStatusBtn" title="可複選">全部狀態 <span>▾</span></button>
         <div class="multi-menu" id="dbStatusMenu"></div>
       </div>
       <div class="multi-filter" id="dbBuildingFilter">
-        <button type="button" class="multi-btn" id="dbBuildingBtn" title="可複選：勾選要看的棟別，都不勾＝全部">全部棟別 <span>▾</span></button>
+        <button type="button" class="multi-btn" id="dbBuildingBtn" title="可複選">全部棟別 <span>▾</span></button>
         <div class="multi-menu" id="dbBuildingMenu" style="max-height:320px; overflow:auto;"></div>
       </div>
       <div class="multi-filter" id="dbClientFilter">
-        <button type="button" class="multi-btn" id="dbClientBtn" title="可複選：勾選要看的客戶，都不勾＝全部">全部客戶 <span>▾</span></button>
+        <button type="button" class="multi-btn" id="dbClientBtn" title="可複選">全部客戶 <span>▾</span></button>
         <div class="multi-menu" id="dbClientMenu" style="max-height:320px; overflow:auto;"></div>
       </div>
-      <select id="dbStageFilter"><option value="">全部案件</option><option value="預計進駐">只看預計進駐</option><option value="已簽約">只看已簽約</option></select>
+      <select id="dbStageFilter"><option value="">全部案件</option><option value="預計進駐">只看簽約中／洽談中</option><option value="已簽約">只看已簽約</option></select>
       <input type="text" id="dbSearch" placeholder="搜尋客戶、棟別、樓層、單元、契約名稱…" style="width:220px;">
       <button type="button" class="clear-all-btn" id="dbClearAllBtn" style="display:none;" title="把上面所有篩選條件一次清掉"><svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true" style="pointer-events:none; flex:none;"><path d="M1.6 2.6h12.6l-4.9 5.6v4.9l-2.8 1.6V8.2z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/><path d="M10.6 10.6l5 5M15.6 10.6l-5 5" stroke="#d93025" stroke-width="1.8" stroke-linecap="round"/></svg><span>清除全部篩選</span></button>
       <div class="toolbar-actions" style="display:flex; align-items:center; gap:10px; margin-left:auto;">
@@ -803,17 +830,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div id="hlBanner"></div>
       <div class="toolbar">
         <div class="multi-filter">
-          <button type="button" class="multi-btn" id="hlZoneBtn" title="可複選：勾選要看的園區，都不勾＝全部">全部園區 <span>▾</span></button>
+          <button type="button" class="multi-btn" id="hlZoneBtn" title="可複選">全部園區 <span>▾</span></button>
           <div class="multi-menu" id="hlZoneMenu"></div>
         </div>
         <div class="multi-filter">
-          <button type="button" class="multi-btn" id="hlStatusBtn" title="可複選：勾選要看的狀態，都不勾＝全部">全部狀態 <span>▾</span></button>
+          <button type="button" class="multi-btn" id="hlStatusBtn" title="可複選">全部狀態 <span>▾</span></button>
           <div class="multi-menu" id="hlStatusMenu">
+            <label class="multi-all"><input type="checkbox" data-all> 全部</label>
             <label><input type="checkbox" value="active"> 生效中</label>
             <label><input type="checkbox" value="soon"> 12 個月內到期</label>
             <label><input type="checkbox" value="expired"> 已到期</label>
             <label><input type="checkbox" value="future"> 尚未起租</label>
-            <button type="button" class="multi-clear" id="hlStatusClear">清除（顯示全部）</button>
           </div>
         </div>
         <input type="text" id="hlSearch" placeholder="搜尋契約名稱、園區…" style="width:220px;">
@@ -900,10 +927,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       </div>
     </div>
     <div class="toolbar">
-      <div class="multi-filter"><button type="button" class="multi-btn" id="occZoneBtn" title="可複選，都不勾＝全部">全部園區 <span>▾</span></button><div class="multi-menu" id="occZoneMenu"></div></div>
-      <div class="multi-filter"><button type="button" class="multi-btn" id="occBuildingBtn" title="可複選，都不勾＝全部">全部棟別 <span>▾</span></button><div class="multi-menu" id="occBuildingMenu" style="max-height:320px; overflow:auto;"></div></div>
-      <div class="multi-filter"><button type="button" class="multi-btn" id="occStatusBtn" title="可複選，例如只看「空置中」，都不勾＝全部">全部狀態 <span>▾</span></button><div class="multi-menu" id="occStatusMenu"></div></div>
-      <div class="multi-filter"><button type="button" class="multi-btn" id="occClientBtn" title="可複選，都不勾＝全部">全部客戶 <span>▾</span></button><div class="multi-menu" id="occClientMenu" style="max-height:320px; overflow:auto;"></div></div>
+      <div class="multi-filter"><button type="button" class="multi-btn" id="occZoneBtn" title="可複選">全部園區 <span>▾</span></button><div class="multi-menu" id="occZoneMenu"></div></div>
+      <div class="multi-filter"><button type="button" class="multi-btn" id="occBuildingBtn" title="可複選">全部棟別 <span>▾</span></button><div class="multi-menu" id="occBuildingMenu" style="max-height:320px; overflow:auto;"></div></div>
+      <div class="multi-filter"><button type="button" class="multi-btn" id="occStatusBtn" title="可複選">全部狀態 <span>▾</span></button><div class="multi-menu" id="occStatusMenu"></div></div>
+      <div class="multi-filter"><button type="button" class="multi-btn" id="occClientBtn" title="可複選">全部客戶 <span>▾</span></button><div class="multi-menu" id="occClientMenu" style="max-height:320px; overflow:auto;"></div></div>
       <button type="button" class="clear-all-btn" id="occClearAll" style="display:none;" title="把上面所有篩選條件一次清掉"><svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true" style="pointer-events:none; flex:none;"><path d="M1.6 2.6h12.6l-4.9 5.6v4.9l-2.8 1.6V8.2z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/><path d="M10.6 10.6l5 5M15.6 10.6l-5 5" stroke="#d93025" stroke-width="1.8" stroke-linecap="round"/></svg><span>清除全部篩選</span></button>
     </div>
     </div>
@@ -934,6 +961,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <button type="button" class="btn-link-inline" id="monthlySearchClear" style="display:none;">清除搜尋</button>
       <div class="spacer"></div>
       <div id="monthlyCount" style="display:none;"></div>
+      <div class="fc-switches" id="fcSwitchWrap"><label class="fc-switch"><input type="checkbox" id="fcSwitchSign"><span class="fc-track"></span><span class="fc-txt">含簽約中</span></label><label class="fc-switch"><input type="checkbox" id="fcSwitchNeg"><span class="fc-track"></span><span class="fc-txt">含洽談中</span></label></div>
       <div class="yr-nav"><button type="button" class="btn btn-secondary" id="monthlyPrev" title="上一年">◀</button><button type="button" class="btn btn-secondary" id="monthlyNext" title="下一年">▶</button></div>
       <button type="button" class="btn-ghost" id="monthlyExpandAllBtn">全部展開</button>
     </div>
@@ -943,8 +971,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           <h2 id="monthlyTitle">租賃收入總覽</h2>
           <p id="monthlyDesc" style="display:none;">依租約起訖判斷該月是否在租期內；租金會反映當年度的調整結果，管理費為固定單價，不受年度調整影響。預設只顯示各園區小計，點擊園區列可展開個別客戶的月租金明細。「設備」類租約不算在此處合計，可用上方切換鈕查看「設備」報表。</p>
         </div>
+        <div class="unit-note">單位：元</div>
       </div>
       <div class="asrs-banner" id="asrsBanner"></div>
+      <div class="asrs-banner" id="fcBanner"></div>
       <div class="table-scroll fit-wrap">
         <table id="monthlyTable" class="fit-tbl">
           <thead>
@@ -976,6 +1006,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           <h2 id="costTitle">租賃成本總覽</h2>
           <p id="costDesc" style="display:none;"></p>
         </div>
+        <div class="unit-note">單位：元</div>
       </div>
       <div class="table-scroll fit-wrap">
         <table id="costTable" class="fit-tbl">
@@ -1054,8 +1085,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <div class="form-field full">
           <label>案件狀態</label>
           <select id="f_stage">
-            <option value="已簽約">已簽約（正式租約）</option>
-            <option value="預計進駐">預計進駐（洽談中、尚未簽約）</option>
+            <option value="已簽約">已簽約</option>
+            <option value="簽約中">簽約中</option>
+            <option value="洽談中">洽談中</option>
           </select>
           <div class="hint" id="stageHint"></div>
         </div>
@@ -1080,7 +1112,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           <div class="hint">此園區的總坪數是由多棟建築物加總而成，請選擇這個租賃單元實際所在的棟別。</div>
         </div>
         <div class="form-field" id="wrap_unit">
-          <label>單元 <span class="req">*</span></label>
+          <label id="label_unit">單元 <span class="req">*</span></label>
           <input type="text" id="f_unit" placeholder="例如 B3-2F" required>
         </div>
         <div class="form-field full hidden" id="wrap_unitpicker">
@@ -1090,6 +1122,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
               <button type="button" class="btn-link" id="unitPickerNone">全部取消</button>
             </span>
           </label>
+          <div class="pk-search"><input type="text" id="unitPickerSearch" placeholder="搜尋單元、樓層、棟別（例：C3、A棟）" autocomplete="off"><button type="button" id="unitPickerSearchClear" title="清除搜尋" aria-label="清除搜尋" style="display:none;"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
           <div id="unitPickerList" style="display:flex; flex-direction:column; gap:2px; max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:8px 10px;"></div>
           <div class="hint">請直接勾選這張租約實際承租的範圍（可以勾多個樓層／單元），系統會自動加總坪數、帶出對應的「樓層」欄位，並在「租賃單元狀態」頁面標示這些單元為承租中。</div>
           <div class="hint" id="pickerFloorHint" style="font-weight:600;"></div>
@@ -1120,14 +1153,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           <button type="button" class="btn-link-inline" id="tpOpen">＋ 加入費用明細</button>
           <div id="tpBody" style="display:none;"></div>
         </div>
-        <div class="form-field tent-hide">
+        <div class="form-field">
           <label>免租期起（選填）</label>
           <input type="date" id="f_freeStart">
         </div>
-        <div class="form-field tent-hide">
+        <div class="form-field">
           <label>免租期迄</label>
           <input type="date" id="f_freeEnd">
-          <div class="hint">有免租期的話，免租期間<b>租金算 0</b>，租金表的日期照合約填即可。沒有免租期就兩格都留白。</div>
+          <div class="hint" id="freeHint">有免租期的話，免租期間<b>租金算 0</b>，租金表的日期照合約填即可。沒有免租期就兩格都留白。</div>
           <label class="free-mgmt-opt"><input type="checkbox" id="f_freeMgmt"> 免租期間管理費免收</label>
         </div>
         <div class="form-field tent-hide" id="wrap_mgmtmode">
@@ -1135,7 +1168,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           <select id="f_mgmtmode"><option value="unit">依面積（單價 × 面積）</option><option value="total">整包金額（每月固定總額，不依面積）</option></select>
           <div class="hint" id="mgmtModeHint"></div>
         </div>
-        <div class="form-field tent-hide" id="wrap_prorate">
+        <div class="form-field" id="wrap_prorate">
           <label>不足月計算方式</label>
           <select id="f_prorate"><option value="30">月租金 ÷ 30 × 天數（預設）</option><option value="31">月租金 ÷ 31 × 天數</option><option value="actual">月租金 ÷ 當月實際天數 × 天數</option></select>
           <div class="hint">起租月、到期月、免租期結束的月份不足整月時，用哪一種方式折算（租金與管理費相同）。契約寫「依當月實際天數」的選第二個。</div>
@@ -1730,6 +1763,7 @@ function subscribeSharedStore(db){
 
   db.collection("leases").onSnapshot(snap => {
     LEASE_DB = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    if (typeof asrsReapplyPending === "function") asrsReapplyPending();   // ASRS 剛填、還在背景存檔的格子：伺服器資料還沒跟上，先補回去
     renderDb();
     renderOcc();
     renderMonthly();
@@ -2243,7 +2277,7 @@ function renderLeaseAmendLog(rec){
     lines.map(l => `<div class="am-line">・${escHtml(l)}</div>`).join("");
 }
 function computeStatus(rec, asOf){
-  if (rec.stage === "預計進駐") return "預計進駐";   // 還沒簽約的預計進駐：沒有租期迄，不能走下面的到期判斷
+  if (rec.stage === "預計進駐") return tentLabelOf(rec);   // 還沒簽約的預計進駐：沒有租期迄，不能走下面的到期判斷
   const end = parseLocalDate(rec.end);
   const today = startOfLocalDay(asOf);
   const in90 = new Date(today); in90.setDate(in90.getDate()+90);
@@ -2290,7 +2324,11 @@ function computeMgmtTotal(rec, asOf){
   if (rec.mgmtMode === "total") return Math.round(Number(m) || 0);   // 整包金額：每月固定總額，不乘面積
   return Math.round((Number(m)||0) * (Number(rec.area)||0));
 }
+// 還沒簽約的案件（stage 仍是「預計進駐」，所有占位、預訂邏輯不變），再用 tentStatus 分成「簽約中」「洽談中」；舊資料沒有這個欄位＝洽談中。
+function tentLabelOf(rec, signedLabel){ return rec.stage === "預計進駐" ? (rec.tentStatus === "簽約中" ? "簽約中" : "洽談中") : (signedLabel || ""); }
 function statusPillClass(s){
+  if (s === "簽約中") return "pill-signing";
+  if (s === "洽談中") return "pill-plan";
   if (s === "已到期") return "pill-critical";
   if (s === "即將到期") return "pill-warning";
   if (s === "尚未起租") return "pill-vacant";
@@ -2485,7 +2523,7 @@ async function auditRecord(entry){
 
 /* ---- 算出「改了什麼」 ---- */
 const LEASE_FIELD_LABELS = {
-  stage:"案件狀態", zone:"園區", category:"類型", building:"棟別", floor:"樓層", unit:"單元", client:"客戶", adjustUntil:"停止調整日",
+  stage:"案件狀態", tentStatus:"簽約中／洽談中", zone:"園區", category:"類型", building:"棟別", floor:"樓層", unit:"單元", client:"客戶", adjustUntil:"停止調整日",
   start:"租期起", end:"租期迄", freeStart:"免租期起", freeEnd:"免租期迄", freeMgmt:"免租期管理費也免收", area:"面積／車位數", baseUnit:"首年單位租金", adjustType:"調整方式",
   freq:"調整頻率(年)", pct:"調整百分比", amt:"調整金額", override:"手動覆蓋總月租金",
   mgmt:"管理費單價", actFee:"稼動費單價(元/次)", inputBy:"BD承辦", sap:"SAP契約號碼", remark:"備註", incomeAs:"收入歸類",
@@ -2528,7 +2566,7 @@ function leaseSummaryChanges(r){
   const out = [];
   const add = (label, v) => { if (v !== undefined && v !== null && v !== "") out.push({ label, to: fmtAuditVal(v) }); };
   add("園區", r.zone); add("棟別", r.building); add("單元", r.unit); add("客戶", r.client);
-  if (r.stage === "預計進駐"){ out.push({ label:"案件狀態", to:"預計進駐" }); add("預計進駐日", r.start); add("面積／車位數", r.area); return out; }
+  if (r.stage === "預計進駐"){ out.push({ label:"案件狀態", to:tentLabelOf(r) }); add("預計進駐日", r.start); add("面積／車位數", r.area); return out; }
   add("租期起", r.start); add("租期迄", r.end); add("面積／車位數", r.area); add("首年單位租金", r.baseUnit);
   if (Number(r.mgmt)) add("管理費單價", r.mgmt);
   return out;
@@ -2745,28 +2783,57 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
 });
 document.getElementById("zoneAreaShortcutBtn").addEventListener("click", ()=> switchToTab("area"));
 
+/* ---------------- 篩選選單（複選）共用 ----------------
+   預設每一項都打勾＝全部；最上面的「全部」可一鍵全選／全不選，部分勾選時呈半勾。
+   對外的選取值：全部勾＝[]（不篩選）；全不勾＝[MULTI_NONE]（什麼都不符合）；其餘＝勾選的值。 */
+const MULTI_NONE = "\u0000無";
+function mItems(menu){ return [...menu.querySelectorAll("input[type=checkbox]:not([data-all])")]; }
+function mVals(menu){
+  const it = mItems(menu), on = it.filter(i => i.checked);
+  if (!it.length || on.length === it.length) return [];
+  return on.length ? on.map(i => i.value) : [MULTI_NONE];
+}
+const M_ALL_HTML = '<label class="multi-all"><input type="checkbox" data-all> 全部</label>';
+function mSync(menu){
+  const a = menu.querySelector("[data-all]"); if (!a) return;
+  const it = mItems(menu), n = it.filter(i => i.checked).length;
+  a.checked = it.length > 0 && n === it.length; a.indeterminate = n > 0 && n < it.length;
+}
+function mSet(menu, list){ mItems(menu).forEach(i => { i.checked = !list.length || list.includes(i.value); }); mSync(menu); }
+function mLabel(vals, allLabel, unit, fmt){
+  fmt = fmt || (x => x);
+  if (!vals.length) return allLabel;
+  if (vals[0] === MULTI_NONE) return "未選擇";
+  return vals.length <= 2 ? vals.map(fmt).join("、") : `已選 ${vals.length} ${unit}`;
+}
+// 每個選單裝一次：點「全部」→ 全選／全不選（有搜尋時只動搜尋得到的項目）；任何勾選變動後同步「全部」的勾／半勾。
+// 用捕獲階段，確保在各選單原本的 change 處理（讀取選取值、重畫）之前就整理好。
+function mInstall(menu){
+  if (menu._mInst) return; menu._mInst = true;
+  menu.addEventListener("change", ev => {
+    const a = ev.target;
+    if (a && a.matches && a.matches("[data-all]")) mItems(menu).filter(i => i.closest("label").style.display !== "none").forEach(i => { i.checked = a.checked; });
+    mSync(menu);
+  }, true);
+}
+
 /* ---------------- 資料庫 tab ---------------- */
-// 園區篩選：可複選（例如同時看 OMEGA 2 和 OMEGA 3），都不勾＝全部園區。
+// 園區篩選：可複選（例如同時看 OMEGA 2 和 OMEGA 3），預設全部勾選＝全部園區。
 const dbZoneMenu = document.getElementById("dbZoneMenu");
 const dbZoneBtn = document.getElementById("dbZoneBtn");
-function dbZoneSelected(){ return [...dbZoneMenu.querySelectorAll("input[type=checkbox]:checked")].map(i => i.value); }
+function dbZoneSelected(){ return mVals(dbZoneMenu); }
 function updateDbZoneBtn(){
   const sel = dbZoneSelected();
-  const txt = !sel.length ? "全部園區" : (sel.length <= 2 ? sel.join("、") : `已選 ${sel.length} 個園區`);
-  dbZoneBtn.firstChild.textContent = txt + " ";
+  dbZoneBtn.firstChild.textContent = mLabel(sel, "全部園區", "個園區") + " ";
   dbZoneBtn.classList.toggle("on", sel.length > 0);
 }
-function setDbZones(list){
-  dbZoneMenu.querySelectorAll("input[type=checkbox]").forEach(i => { i.checked = list.includes(i.value); });
-  updateDbZoneBtn();
-}
+function setDbZones(list){ mSet(dbZoneMenu, list); updateDbZoneBtn(); }
 function renderDbZoneMenu(names){
-  const keep = dbZoneSelected().filter(z => names.includes(z));
-  dbZoneMenu.innerHTML = names.map(z => `<label><input type="checkbox" value="${escHtml(z)}"> ${escHtml(z)}</label>`).join("")
-    + '<button type="button" class="multi-clear" id="dbZoneClear">清除（顯示全部）</button>';
-  document.getElementById("dbZoneClear").addEventListener("click", ()=>{ setDbZones([]); renderDb(); });
+  const prev = dbZoneSelected(), keep = prev[0] === MULTI_NONE ? prev : prev.filter(z => names.includes(z));
+  dbZoneMenu.innerHTML = M_ALL_HTML + names.map(z => `<label><input type="checkbox" value="${escHtml(z)}"> ${escHtml(z)}</label>`).join("");
   setDbZones(keep);
 }
+mInstall(dbZoneMenu);
 function dbZoneMatch(r){ const sel = dbZoneSelected(); return !sel.length || sel.includes(r.zone); }
 function closeFilterMenus(){ document.querySelectorAll(".multi-menu.open").forEach(m => m.classList.remove("open")); }
 dbZoneBtn.addEventListener("click", (e)=>{ e.stopPropagation(); const was = dbZoneMenu.classList.contains("open"); closeFilterMenus(); if (!was) dbZoneMenu.classList.add("open"); });
@@ -2783,23 +2850,20 @@ function refreshZoneDropdowns(){
   if (names.includes(keepModal)) fZone.value = keepModal;
 }
 const dbStageFilter = document.getElementById("dbStageFilter");
-// 類型篩選：可複選（例如同時看倉儲和設備），都不勾＝全部類型。
+// 類型篩選：可複選（例如同時看倉儲和設備），預設全部勾選＝全部類型。
 const dbCategoryMenu = document.getElementById("dbCategoryMenu");
 const dbCategoryBtn = document.getElementById("dbCategoryBtn");
-function dbCategorySelected(){ return [...dbCategoryMenu.querySelectorAll("input:checked")].map(i => i.value); }
-function setDbCategories(list){
-  dbCategoryMenu.querySelectorAll("input").forEach(i => { i.checked = list.includes(i.value); });
-  updateDbCategoryBtn();
-}
+function dbCategorySelected(){ return mVals(dbCategoryMenu); }
+function setDbCategories(list){ mSet(dbCategoryMenu, list); updateDbCategoryBtn(); }
 function updateDbCategoryBtn(){
   const sel = dbCategorySelected();
-  dbCategoryBtn.firstChild.textContent = (sel.length ? sel.join("、") : "全部類型") + " ";
+  dbCategoryBtn.firstChild.textContent = mLabel(sel, "全部類型", "種類型") + " ";
   dbCategoryBtn.classList.toggle("on", sel.length > 0);
 }
 dbCategoryBtn.addEventListener("click", (e)=>{ e.stopPropagation(); const was = dbCategoryMenu.classList.contains("open"); closeFilterMenus(); if (!was) dbCategoryMenu.classList.add("open"); });
 dbCategoryMenu.addEventListener("click", (e)=> e.stopPropagation());
 dbCategoryMenu.addEventListener("change", ()=>{ updateDbCategoryBtn(); renderDb(); });
-document.getElementById("dbCategoryClear").addEventListener("click", ()=>{ setDbCategories([]); renderDb(); });
+mInstall(dbCategoryMenu); setDbCategories([]);
 document.addEventListener("click", closeFilterMenus);
 dbStageFilter.addEventListener("change", renderDb);
 // 篩選：案件狀態＋類型（舊資料沒有類型或叫「廠房」的一律當倉儲）
@@ -2832,29 +2896,31 @@ function dbBuildMulti(key, allLabel, unit, getOpts, searchable, o){
   const fmt = o.fmt || (x => x);
   const prefix = o.prefix || "db", store = o.store || dbMulti, onChange = o.onChange || renderDb;
   const menu = document.getElementById(prefix + key + "Menu"), btn = document.getElementById(prefix + key + "Btn");
-  const sel = () => [...menu.querySelectorAll("input[type=checkbox]:checked")].map(i => i.value);
+  const sel = () => mVals(menu);
   const upd = () => {
     const v = sel();
-    btn.firstChild.textContent = (!v.length ? allLabel : (v.length <= 2 ? v.map(fmt).join("、") : `已選 ${v.length} ${unit}`)) + " ";
+    btn.firstChild.textContent = mLabel(v, allLabel, unit, fmt) + " ";
     btn.classList.toggle("on", v.length > 0);
     const ct = menu.querySelector(".multi-clear-top"); if (ct) ct.disabled = !v.length;
   };
   let sig = null;
   const refresh = () => {
-    const opts = getOpts(), keep = sel().filter(o => opts.includes(o)), nsig = opts.join("\u0001");
+    const prev = sel(), opts = getOpts(), nsig = opts.join("\u0001");
+    const keep = prev[0] === MULTI_NONE ? prev : prev.filter(o => opts.includes(o));
     if (nsig !== sig){
       sig = nsig;
-      menu.innerHTML = (searchable ? `<div class="multi-search"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.3 10.3L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input type="text" placeholder="搜尋" autocomplete="off"><button type="button" class="multi-clear-top" title="清除選取（顯示全部）" aria-label="清除選取（顯示全部）"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" style="pointer-events:none;"><path d="M1.6 2.6h12.6l-4.9 5.6v4.9l-2.8 1.6V8.2z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/><path d="M10.6 10.6l5 5M15.6 10.6l-5 5" stroke="#d93025" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>` : "")
-        + opts.map(o => `<label><input type="checkbox" value="${escHtml(o)}"> ${escHtml(fmt(o))}</label>`).join("") + (searchable ? "" : '<button type="button" class="multi-clear">清除（顯示全部）</button>');
+      menu.innerHTML = (searchable ? `<div class="multi-search"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.3 10.3L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input type="text" placeholder="搜尋" autocomplete="off"><button type="button" class="multi-clear-top" title="全部勾選（顯示全部）" aria-label="全部勾選（顯示全部）"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" style="pointer-events:none;"><path d="M1.6 2.6h12.6l-4.9 5.6v4.9l-2.8 1.6V8.2z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/><path d="M10.6 10.6l5 5M15.6 10.6l-5 5" stroke="#d93025" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>` : "")
+        + M_ALL_HTML + opts.map(o => `<label><input type="checkbox" value="${escHtml(o)}"> ${escHtml(fmt(o))}</label>`).join("");
     }
-    menu.querySelectorAll("input[type=checkbox]").forEach(i => { i.checked = keep.includes(i.value); });
+    mSet(menu, keep);
     upd();
   };
-  const clear = () => { menu.querySelectorAll("input[type=checkbox]").forEach(i => { i.checked = false; }); upd(); };
+  const clear = () => { mSet(menu, []); upd(); };
+  mInstall(menu);
   const applySearch = () => {
     const si = menu.querySelector(".multi-search input"); if (!si) return;
     const q = si.value.trim().toLowerCase();
-    menu.querySelectorAll("label").forEach(l => { l.style.display = (!q || l.textContent.toLowerCase().includes(q)) ? "" : "none"; });
+    menu.querySelectorAll("label:not(.multi-all)").forEach(l => { l.style.display = (!q || l.textContent.toLowerCase().includes(q)) ? "" : "none"; });
   };
   btn.addEventListener("click", (e)=>{
     e.stopPropagation(); const was = menu.classList.contains("open"); closeFilterMenus();
@@ -2869,7 +2935,7 @@ function dbBuildMulti(key, allLabel, unit, getOpts, searchable, o){
   menu.addEventListener("change", (e)=>{ if (e.target.closest && e.target.closest(".multi-search")) return; upd(); onChange(); });
   store[key] = { sel, refresh, clear };
 }
-const DB_STATUS_LIST = ["生效中", "即將到期", "已到期", "尚未起租", "預計進駐"];
+const DB_STATUS_LIST = ["生效中", "即將到期", "已到期", "尚未起租", "簽約中", "洽談中"];
 dbBuildMulti("Status", "全部狀態", "種狀態", () => DB_STATUS_LIST);
 dbBuildMulti("Building", "全部棟別", "棟", () => { const zs = dbZoneSelected(); return [...new Set(LEASE_DB.filter(r => r.building && (!zs.length || zs.includes(r.zone))).map(r => bldKey(r.zone, r.building)))].sort(bldCmp); }, true, { fmt:bldFmt });
 dbBuildMulti("Client", "全部客戶", "位客戶", () => [...new Set(LEASE_DB.map(r => r.client || "").filter(Boolean))].sort((a, b) => a.localeCompare(b, "zh-Hant")), true);
@@ -3238,6 +3304,9 @@ function renderDb(){
     const tent = r.stage === "預計進駐";
     const T = leaseTermsAt(r, capToEnd(r, TODAY));
     const dash = "—";
+    const tp0 = tent && r.plan && Array.isArray(r.plan.phases) ? r.plan.phases[0] : null;   // 預計進駐有填費用明細：列表顯示第一階段的預估金額（灰字，不算收入）
+    const tpc = tp0 ? (() => { const a = Number(tp0.area) || Number(r.area) || 0, its = tp0.items || [], sm = k => its.filter(x => x.kind === k).reduce((t, x) => t + (Number(x.price) || 0), 0); return { unit:sm("rent"), rent:Math.round(sm("rent") * a), mgmt:Math.round(sm("mgmt") * a) }; })() : null;
+    const tpShow = (v, two) => v ? `<span style="color:var(--text-soft);" title="預計進駐的費用明細（第一階段）。尚未簽約，不列入收入">${two ? fmt2(v) : fmtInt(v)}</span>` : dash;
     const isParking = r.category === "停車位";
     const isEquip = r.category === "設備";
     const categoryCell = isAsrs(r)
@@ -3260,9 +3329,9 @@ function renderDb(){
       <td>${r.start}</td>
       <td>${r.end || dash}</td>
       <td class="num">${fmtInt(r.area)}${isAsrs(r) ? " <small style=\"color:var(--text-soft);\">板</small>" : ""}</td>
-      <td class="computed num"${prorate.days ? ` title="本月只租 ${prorate.days} 天，按「月租金 ÷ ${r.prorate === "actual" ? new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0).getDate() + "（當月天數）" : prorateDivisor(r, 0)} × ${prorate.days} 天」計算；完整月租金為 ${fmtInt(computeTotalRent(r, TODAY))}"` : ""}>${tent ? dash : (totalRent ? fmtInt(totalRent) : "-")}${(!tent && leaseFreeNow(r, TODAY)) ? ` <span class="pill pill-plan" title="免租期 ${escHtml(dateText(r.freeStart))} ～ ${escHtml(dateText(r.freeEnd))}：這段期間租金為 0（${r.freeMgmt ? "管理費也免收" : "管理費照收"}）">免租中</span>` : ""}${(!tent && prorate.days) ? ` <small style="color:var(--text-soft);">(${prorate.days}天)</small>` : ""}</td>
-      <td class="computed num">${tent ? dash : (computeMgmtNow(r, TODAY) ? fmtInt(computeMgmtNow(r, TODAY)) : "-")}</td>
-      <td class="computed num">${tent ? dash : (unitRent ? (isAsrs(r) ? Number(unitRent.toFixed(4)) + " <small style=\"color:var(--text-soft);\">/板/天</small>" : fmt2(unitRent)) : "-")}</td>
+      <td class="computed num"${prorate.days ? ` title="本月只租 ${prorate.days} 天，按「月租金 ÷ ${r.prorate === "actual" ? new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0).getDate() + "（當月天數）" : prorateDivisor(r, 0)} × ${prorate.days} 天」計算；完整月租金為 ${fmtInt(computeTotalRent(r, TODAY))}"` : ""}>${tent ? tpShow(tpc && tpc.rent) : (totalRent ? fmtInt(totalRent) : "-")}${(!tent && leaseFreeNow(r, TODAY)) ? ` <span class="pill pill-plan" title="免租期 ${escHtml(dateText(r.freeStart))} ～ ${escHtml(dateText(r.freeEnd))}：這段期間租金為 0（${r.freeMgmt ? "管理費也免收" : "管理費照收"}）">免租中</span>` : ""}${(!tent && prorate.days) ? ` <small style="color:var(--text-soft);">(${prorate.days}天)</small>` : ""}</td>
+      <td class="computed num">${tent ? tpShow(tpc && tpc.mgmt) : (computeMgmtNow(r, TODAY) ? fmtInt(computeMgmtNow(r, TODAY)) : "-")}</td>
+      <td class="computed num">${tent ? tpShow(tpc && tpc.unit, true) : (unitRent ? (isAsrs(r) ? Number(unitRent.toFixed(4)) + " <small style=\"color:var(--text-soft);\">/板/天</small>" : fmt2(unitRent)) : "-")}</td>
       <td class="computed"><span class="pill ${statusPillClass(status)}">${status}</span></td>
       <td>${tent ? dash : escHtml(adjustLabelFor(r, T))}</td>
       <td class="num">${tent ? dash : (T.freq ?? 1)}</td>
@@ -3448,7 +3517,7 @@ function openLeaseModal(existingRec, prefill, opts){
   addForm.querySelectorAll(".field-error").forEach(el => el.classList.remove("field-error"));
   refreshZoneDropdowns();
   // 案件狀態要在畫單元勾選清單之前先決定好，勾選清單才知道要用哪一種規則判斷單元能不能選。
-  fStage.value = existingRec ? (existingRec.stage === "預計進駐" ? "預計進駐" : "已簽約") : (opts.stage === "預計進駐" ? "預計進駐" : "已簽約");
+  fStage.value = existingRec ? tentLabelOf(existingRec, "已簽約") : ((opts.stage && opts.stage !== "已簽約") ? (opts.stage === "簽約中" ? "簽約中" : "洽談中") : "已簽約");
   fStage.disabled = !!existingRec && existingRec.stage !== "預計進駐";   // 已經是正式租約的，不能退回「預計進駐」
   PICKER_OWN_IDS = new Set(existingRec ? (existingRec.unitIds || []) : []);
 
@@ -3673,7 +3742,9 @@ const tpEl = id => document.getElementById(id);
 function tpBlankPhase(){ return { name:"", start:"", end:"", area:"", items:[], pct:"", adjFrom:"" }; }
 function tpMulti(){ return TP.on && TP.phases.length > 1; }
 function tpArea(i){ return Number(tpMulti() ? TP.phases[i].area : tpEl("f_area").value) || 0; }
-function tpItemAmt(it, area){ return it.kind === "fixed" ? (Number(it.amount) || 0) : Math.round((Number(it.price) || 0) * area); }
+// 租金、管理費可以填「單價（元/坪）」或直接填「月金額（元）」：byAmt＝以月金額為準，單價由月金額 ÷ 坪數反推
+function tpItemAmt(it, area){ return it.kind === "fixed" ? (Number(it.amount) || 0) : (it.byAmt ? (Number(it.amount) || 0) : Math.round((Number(it.price) || 0) * area)); }
+function tpPriceOf(it, area){ return it.byAmt ? (area > 0 && it.amount !== "" && it.amount != null ? Math.round(Number(it.amount) / area * 1e6) / 1e6 : "") : it.price; }
 function tpSyncTop(){
   if (!tpMulti()) return;
   const ph = TP.phases;
@@ -3689,7 +3760,16 @@ function tpUpdateTotals(){
   if (!TP.on) return;
   TP.phases.forEach((ph, i) => {
     const area = tpArea(i); let tot = 0;
-    ph.items.forEach((it, k) => { const v = tpItemAmt(it, area); tot += v; const c = document.querySelector(`[data-tpamt="${i}-${k}"]`); if (c) c.textContent = v ? fmtInt(v) : ""; });
+    ph.items.forEach((it, k) => {
+      const v = tpItemAmt(it, area); tot += v;
+      const c = document.querySelector(`[data-tpamt="${i}-${k}"]`);
+      if (!c) return;
+      if (c.tagName !== "INPUT"){ c.textContent = v ? fmtInt(v) : ""; return; }
+      // 租金／管理費：單價與月金額互相換算（正在輸入的那一格不動）
+      if (c !== document.activeElement) c.value = v ? String(v) : "";
+      const pe = c.closest("[data-it]").querySelector('[data-f="iprice"]');
+      if (pe && pe !== document.activeElement && it.byAmt){ const pv = tpPriceOf(it, area); pe.value = pv === "" ? "" : String(pv); }
+    });
     const t = document.querySelector(`[data-tptot="${i}"]`); if (t) t.textContent = tot ? `月合計 ${fmtInt(tot)}` : "";
   });
 }
@@ -3715,8 +3795,8 @@ function tpRender(){
       <select data-f="ikind">${Object.entries(TP_KINDS).map(([v, l]) => `<option value="${v}"${it.kind === v ? " selected" : ""}>${l}</option>`).join("")}</select>
       ${it.kind === "fixed"
         ? `<input type="number" data-f="iamount" min="0" step="1" placeholder="月金額（元）" value="${escHtml(String(it.amount ?? ""))}" style="text-align:right;">`
-        : `<input type="number" data-f="iprice" min="0" step="0.01" placeholder="單價（元/坪）" value="${escHtml(String(it.price ?? ""))}" style="text-align:right;">`}
-      <span class="tp-amt" data-tpamt="${i}-${k}"></span>
+        : `<input type="number" data-f="iprice" min="0" step="0.01" placeholder="單價（元/坪）" value="${escHtml(String(tpPriceOf(it, tpArea(i)) ?? ""))}" style="text-align:right;">`}
+      ${it.kind === "fixed" ? `<span class="tp-amt" data-tpamt="${i}-${k}"></span>` : `<input type="number" data-f="iramt" min="0" step="1" placeholder="月金額（元）" data-tpamt="${i}-${k}" value="${escHtml(String(tpItemAmt(it, tpArea(i)) || ""))}" style="text-align:right;">`}
       <button type="button" class="tp-x" data-act="delitem" title="刪除這一列">×</button></div>`).join("")}
     <div class="tp-foot">
       <button type="button" class="btn-link-inline" data-act="additem" data-kind="rent">＋ 租金</button>
@@ -3735,7 +3815,8 @@ function tpRender(){
     const el = ev.target, f = el.dataset.f; if (!f) return;
     const phEl = el.closest("[data-ph]"), ph = TP.phases[Number(phEl.dataset.ph)];
     const itEl = el.closest("[data-it]"), it = itEl ? ph.items[Number(itEl.dataset.it)] : null;
-    if (f === "iname") it.name = el.value; else if (f === "iprice") it.price = el.value; else if (f === "iamount") it.amount = el.value;
+    if (f === "iname") it.name = el.value; else if (f === "iprice"){ it.price = el.value; it.byAmt = false; } else if (f === "iamount") it.amount = el.value;
+    else if (f === "iramt"){ it.amount = el.value; it.byAmt = el.value !== ""; if (!it.byAmt) it.price = ""; }
     else ph[f] = el.value;
     tpSyncTop(); tpUpdateTotals();
   });
@@ -3785,8 +3866,14 @@ function tpCollect(){
   const phases = TP.phases.map((ph, i) => {
     const o = multi ? ph : { ...ph, start:tpEl("f_start").value, end:tpEl("f_end").value, area:tpEl("f_area").value };
     return { name:(o.name || "").trim(), start:o.start, end:o.end, area:Number(o.area) || 0,
-      items:ph.items.map(x => x.kind === "fixed" ? { name:x.name.trim(), kind:"fixed", amount:Number(x.amount) || 0 } : { name:x.name.trim(), kind:x.kind, price:Number(x.price) || 0 })
-        .filter(x => x.name || x.amount || x.price),
+      items:ph.items.map(x => {
+        if (x.kind === "fixed") return { name:x.name.trim(), kind:"fixed", amount:Number(x.amount) || 0 };
+        if (x.byAmt){   // 直接填月金額：單價由月金額 ÷ 坪數反推（其餘畫面都用單價×坪數算，金額會一致）
+          const a = Number(x.amount) || 0, ar = Number(o.area) || 0;
+          return { name:x.name.trim(), kind:x.kind, price: ar > 0 ? Math.round(a / ar * 1e6) / 1e6 : 0, amount:a, byAmt:true };
+        }
+        return { name:x.name.trim(), kind:x.kind, price:Number(x.price) || 0 };
+      }).filter(x => x.name || x.amount || x.price),
       pct:Number(ph.pct) || 0, adjFrom:ph.adjFrom || "" };
   });
   if (!multi){
@@ -3817,7 +3904,7 @@ function cvBuild(){
   const { tent, phases } = CV, errors = [], warnings = [];
   const bd = cvEl("cvBd").value.trim(), sap = cvEl("cvSap").value.trim();
   const base = { zone:tent.zone, building:tent.building || "", floor:tent.floor || "", unit:tent.unit || "", unitIds:Array.isArray(tent.unitIds) ? tent.unitIds : [], client:tent.client,
-    stage:"已簽約", inputBy:bd, sap, remark:tent.remark || "", contractId:CV.cid, adjustType:"無調整", freq:1, pct:0, amt:0, override:null };
+    stage:"已簽約", inputBy:bd, sap, remark:tent.remark || "", contractId:CV.cid, adjustType:"無調整", freq:1, pct:0, amt:0, override:null, ...(tent.prorate ? { prorate:tent.prorate } : {}) };
   const rows = [];   // { key, rec, kind:"space"|"fixed", phase }
   const pend = new Map();   // 固定月費：name|amount → 還在延續的那一筆
   phases.forEach((ph, i) => {
@@ -3828,6 +3915,7 @@ function cvBuild(){
     const endEdit = last && !ph.end;
     const end = endEdit ? (CV.ends["ph" + i] || "") : ph.end;
     const rec = { ...base, category:"倉儲", start:ph.start, end, area, baseUnit:rentSum, mgmt:mgSum };
+    { const fz = tentFreeClip(tent, ph.start, end); if (fz) Object.assign(rec, fz); }
     if (!end) errors.push(`${ph.name || "階段 " + (i + 1)}：租期迄必填`);
     if (ph.pct > 0 && ph.adjFrom && rentSum > 0){
       const ch = [];
@@ -4058,7 +4146,7 @@ function phCollect(){
 
 // 案件狀態＝預計進駐：還沒簽約，只需要園區、單元、客戶、預計進駐日、坪數；租金／調整方式／管理費這些簽約後才有的欄位整組收起來，
 // 租期迄與 BD承辦 變成選填。切換狀態、改進駐日時，單元勾選清單要重算（進駐日前不會空出的單元不能勾）。
-function isTentForm(){ return fStage.value === "預計進駐"; }
+function isTentForm(){ return fStage.value !== "已簽約"; }
 function updateStageFields(rerenderPicker){
   const t = isTentForm();
   addForm.querySelectorAll(".tent-hide").forEach(el => el.classList.toggle("tent-off", t));
@@ -4068,13 +4156,15 @@ function updateStageFields(rerenderPicker){
   if (t) document.getElementById("label_area").innerHTML = `預計承租坪數（坪） <span class="req">*</span>`;
   document.getElementById("label_start").innerHTML = t ? `預計進駐日 <span class="req">*</span>` : `租期起 <span class="req">*</span>`;
   document.getElementById("label_end").innerHTML = t ? `預計租期迄（選填）` : `租期迄 <span class="req">*</span>`;
+  { const fh = document.getElementById("freeHint"); if (!fh.dataset.orig) fh.dataset.orig = fh.innerHTML;
+    fh.innerHTML = t ? "有免租期的話，免租期間<b>租金算 0</b>；管理費預設照收，要一起免就勾下面。沒有免租期就兩格都留白。" : fh.dataset.orig; }
   document.getElementById("label_inputby").innerHTML = t ? `BD承辦（選填）` : `BD承辦 <span class="req">*</span>`;
   document.getElementById("stageHint").textContent = t
-    ? "還沒簽約、只知道未來某空間會租給誰時用這個：不會計入租賃收入；進駐日到了之後會顯示在「空置率總覽」與「租賃單元狀態」。簽約後回來把案件狀態改成「已簽約」，補齊租期迄與租金即可。"
+    ? `${fStage.value === "簽約中" ? "已談妥、合約還在跑流程" : "還在洽談、尚未談妥"}：不會計入租賃收入；進駐日到了之後會顯示在「空置率總覽」與「租賃單元狀態」。簽約後回來把案件狀態改成「已簽約」，補齊租期迄與租金即可。`
     : "";
   const editing = editingId !== null;
   document.getElementById("submitAddItemBtn").style.display = t ? "none" : "";
-  document.getElementById("leaseModalTitle").textContent = t ? (editing ? "編輯預計進駐" : "新增預計進駐") : leaseTitleBase;
+  document.getElementById("leaseModalTitle").textContent = t ? (editing ? "編輯" : "新增") + fStage.value : leaseTitleBase;
   document.getElementById("leaseModalSub").textContent = t ? "先把已知的預計進駐記下來（園區、單元、客戶、預計進駐日、坪數）。單元清單會依進駐日判斷：進駐日前不會空出的單元無法勾選。" : leaseSubBase;
   document.getElementById("submitLeaseBtn").textContent = (t && !editing) ? "送出預計進駐" : leaseBtnBase;
   tpRender();
@@ -4136,6 +4226,32 @@ function leaseLocalUpsert(rec){
   if (i >= 0) LEASE_DB[i] = rec; else LEASE_DB.push(rec);
 }
 function isCrossMode(){ return document.getElementById("f_building").value === CROSS_B; }
+// 棟別下拉：只有在「沒有單元可以勾、需要手動指定棟別」時才顯示。
+// 可以勾單元時（全部棟別一起列、或園區只有一棟），棟別由勾選的單元自動帶出，不再另外選。
+function syncBuildingVis(){
+  const wb = document.getElementById("wrap_building"), bs = currentZoneBuildings();
+  const hide = fCategory.value === "ASRS" || !bs.length || isCrossMode() || (CURRENT_PICKER_LEAVES.length > 0 && bs.length === 1);
+  wb.classList.toggle("hidden", hide);
+}
+// 單元清單搜尋：比對單元名稱、樓層、棟別（也比得到目前承租的客戶名）；清空時恢復各棟原本的展開／收合
+function pickerApplySearch(){
+  const si = document.getElementById("unitPickerSearch"), listEl = document.getElementById("unitPickerList");
+  if (!si || !listEl) return;
+  const q = si.value.trim().toLowerCase();
+  { const cb = document.getElementById("unitPickerSearchClear"); if (cb) cb.style.display = si.value ? "" : "none"; }
+  const foldedOf = bn => { const b = [...listEl.querySelectorAll("[data-bfold]")].find(x => x.dataset.bfold === bn); return !!(b && b.textContent === "▸"); };
+  const shown = new Set();
+  listEl.querySelectorAll("label").forEach(lb => {
+    const cb = lb.querySelector("[data-unitpick]"); if (!cb) return;
+    const ok = q ? (lb.textContent + " " + (cb.dataset.b || "")).toLowerCase().includes(q) : !foldedOf(cb.dataset.b);
+    lb.style.display = ok ? "flex" : "none";
+    if (!q || ok) shown.add(cb.dataset.b);
+  });
+  listEl.querySelectorAll(".pk-bh").forEach(h => { h.style.display = (!q || shown.has(h.dataset.bh)) ? "" : "none"; });
+}
+document.getElementById("unitPickerSearch").addEventListener("input", pickerApplySearch);
+document.getElementById("unitPickerSearchClear").addEventListener("click", () => { const si = document.getElementById("unitPickerSearch"); si.value = ""; pickerApplySearch(); si.focus(); });
+document.getElementById("unitPickerSearch").addEventListener("keydown", ev => { if (ev.key === "Enter") ev.preventDefault(); if (ev.key === "Escape" && ev.target.value){ ev.preventDefault(); ev.stopPropagation(); ev.target.value = ""; pickerApplySearch(); } });
 function currentZoneBuildings(){
   const z = ZONE_AREA.find(zz => zz.zone === fZone.value);
   return zoneBuildings(z);
@@ -4153,6 +4269,7 @@ function updateBuildingField(keepValue){
     wrap.classList.add("hidden");
   }
   if (fCategory.value === "ASRS") wrap.classList.add("hidden");
+  { const si = document.getElementById("unitPickerSearch"), cb = document.getElementById("unitPickerSearchClear"); if (si) si.value = ""; if (cb) cb.style.display = "none"; }
 }
 fZone.addEventListener("change", ()=>{ pickerFold = new Map(); updateBuildingField(); updateUnitPicker(); });
 document.getElementById("f_building").addEventListener("change", ()=> updateUnitPicker());
@@ -4211,7 +4328,8 @@ function syncUnitFieldFromPicker(){
   }
 }
 document.getElementById("unitPickerAll").addEventListener("click", ()=>{
-  document.querySelectorAll("#unitPickerList [data-unitpick]").forEach(cb => { cb.checked = true; });
+  const q = (document.getElementById("unitPickerSearch").value || "").trim();   // 有搜尋：只勾搜尋到的那些
+  document.querySelectorAll("#unitPickerList [data-unitpick]").forEach(cb => { if (!cb.disabled && (!q || cb.closest("label").style.display !== "none")) cb.checked = true; });
   syncUnitFieldFromPicker();
 });
 document.getElementById("unitPickerNone").addEventListener("click", ()=>{
@@ -4228,6 +4346,7 @@ function updateUnitPicker(keepIds, legacyUnitText){
   }
   const leaves = (fCategory.value === "倉儲") ? currentBuildingLeaves() : [];
   CURRENT_PICKER_LEAVES = leaves;
+  syncBuildingVis();
   const wrapPicker = document.getElementById("wrap_unitpicker");
   const wrapUnit = document.getElementById("wrap_unit");
   const listEl = document.getElementById("unitPickerList");
@@ -4310,6 +4429,7 @@ function updateUnitPicker(keepIds, legacyUnitText){
         if (folded) pickerSetFold(bn, true);
       });
     }
+    pickerApplySearch();
     {
       const dh = document.getElementById("pickerDropHint");
       const tent = isTentForm(), noDate = !document.getElementById("f_start").value;
@@ -4377,9 +4497,10 @@ function updateCategoryFields(){
       : "";
   addForm.classList.toggle("asrs-on", isAsrsC);
   document.getElementById("wrap_actfee").classList.toggle("hidden", !isAsrsC);
-  { const wb = document.getElementById("wrap_building");
-    if (isAsrsC) wb.classList.add("hidden"); else if (currentZoneBuildings().length) wb.classList.remove("hidden"); }
+  syncBuildingVis();
   { const h = document.getElementById("lt_hint"); if (h){ if (!h.dataset.orig) h.dataset.orig = h.textContent; h.textContent = isAsrsC ? "每一列＝「從這天起」的單價（元/板/天）。價格有調整就新增一列，填新的生效日與單價。" : h.dataset.orig; } }
+  document.getElementById("label_unit").innerHTML = isAsrsC ? `ASRS 單元名稱 <span class="req">*</span>` : `單元 <span class="req">*</span>`;
+  document.getElementById("f_unit").placeholder = isAsrsC ? "例如 A 區、冷凍 ASRS（只有一個就用預設）" : "例如 B3-2F";
   if (isAsrsC){
     document.getElementById("label_area").innerHTML = `板數（板） <span class="req">*</span>`;
     document.getElementById("label_baseunit").innerHTML = `單價（元/板/天） <span class="req">*</span>`;
@@ -4603,7 +4724,7 @@ function ltCollect(){
     }
     const ok = r.unit !== "" && isFinite(r.unit) && Number(r.unit) >= 0;
     if (!ok) errors.push(`${no}：請填單位租金或月租金`);
-    else if (i === 0 && !(Number(r.unit) > 0) && !rows.some((x, j) => j > 0 && (Number(x.unit) > 0 || Number(x.rent) > 0))) errors.push(`${no}：單位租金不能全部都是 0`);   // 第一列可以填 0（例如先進駐、之後才開始收租），但後面要有收租的列
+    else if (fCategory.value !== "ASRS" && i === 0 && !(Number(r.unit) > 0) && !rows.some((x, j) => j > 0 && (Number(x.unit) > 0 || Number(x.rent) > 0))) errors.push(`${no}：單位租金不能全部都是 0`);   // 第一列可以填 0（例如先進駐、之後才開始收租），但後面要有收租的列
   });
   const sorted = [...rows].sort((a, b) => String(a.from) < String(b.from) ? -1 : (String(a.from) > String(b.from) ? 1 : 0));
   const ov = r => (fCategory.value !== "ASRS" && r.rent !== "" && isFinite(r.rent) && (r._src === "rent" || Math.round(Number(r.unit) * area) !== Number(r.rent))) ? Number(r.rent) : null;   // 有填月租金＝直接用這個總額；只填單價才用單價×面積
@@ -4843,7 +4964,8 @@ async function submitLeaseForm(){
       if (none){ missing.push("對應單元（請在上方清單勾選，灰掉的單元無法選）"); if (!firstInvalidEl) firstInvalidEl = pl; }
       return;
     }
-    const bad = skip ? false : (f.numeric ? (val === "" || (f.id === "f_baseunit" ? Number(val) < 0 : Number(val) <= 0)) : (val === ""));
+    const zeroOk = f.id === "f_baseunit" || (f.id === "f_area" && fCategory.value === "ASRS");   // ASRS 只收稼動費／超板費的單元：板數可以是 0
+    const bad = skip ? false : (f.numeric ? (val === "" || (zeroOk ? Number(val) < 0 : Number(val) <= 0)) : (val === ""));
     el.classList.toggle("field-error", bad);
     if (bad){
       // 「租賃面積」這個必填欄位在停車位／設備類型下會換成「車位數」「數量」，錯誤訊息跟著顯示當下的欄位名稱，避免文字兜不起來。
@@ -4885,7 +5007,7 @@ async function submitLeaseForm(){
     await notify("租期迄需晚於租期起，請確認日期。");
     return;
   }
-  const freeStart = tent ? "" : document.getElementById("f_freeStart").value, freeEnd = tent ? "" : document.getElementById("f_freeEnd").value;
+  const freeStart = document.getElementById("f_freeStart").value, freeEnd = document.getElementById("f_freeEnd").value;
   ["f_freeStart", "f_freeEnd"].forEach(id => document.getElementById(id).classList.remove("field-error"));
   if (!!freeStart !== !!freeEnd){
     document.getElementById(freeStart ? "f_freeEnd" : "f_freeStart").classList.add("field-error");
@@ -4931,7 +5053,7 @@ async function submitLeaseForm(){
     sap: document.getElementById("f_sap").value.trim(),
     remark: document.getElementById("f_remark").value.trim(),
   };
-  if (tent) Object.assign(recBody, { category:"倉儲", baseUnit:0, adjustType:"無調整", freq:1, pct:0, amt:0, override:null, mgmt:0, sap:"", stage:"預計進駐" });
+  if (tent) Object.assign(recBody, { category:"倉儲", baseUnit:0, adjustType:"無調整", freq:1, pct:0, amt:0, override:null, mgmt:0, sap:"", stage:"預計進駐", tentStatus: fStage.value === "簽約中" ? "簽約中" : "洽談中" });
   if (!tent && recBody.category === "倉儲" && document.getElementById("f_incomeas").checked) recBody.incomeAs = "設備";
   if (!tent && recBody.category === "ASRS"){
     Object.assign(recBody, { mgmt:0, override:null, building:"", floor:"", unitIds:[] });
@@ -4944,9 +5066,9 @@ async function submitLeaseForm(){
   if (tent && tpPhases) recBody.plan = { phases:tpPhases };
   else if (!tent && editingRecRef && editingRecRef.plan) recBody.plan = editingRecRef.plan;   // 簽約後保留當初的費用明細當參考
   if (freeStart && freeEnd) Object.assign(recBody, { freeStart, freeEnd });
-  if (!tent && freeStart && freeEnd && ltEl("f_freeMgmt").checked) recBody.freeMgmt = true;
+  if (freeStart && freeEnd && ltEl("f_freeMgmt").checked) recBody.freeMgmt = true;
   if (!tent && !PH_C && recBody.category !== "ASRS" && ltMgmtTotal()) recBody.mgmtMode = "total";
-  if (!tent && (ltEl("f_prorate").value === "actual" || ltEl("f_prorate").value === "31")) recBody.prorate = ltEl("f_prorate").value;
+  if ((ltEl("f_prorate").value === "actual" || ltEl("f_prorate").value === "31")) recBody.prorate = ltEl("f_prorate").value;
   // 編輯既有記錄：延用原本的 contractId（舊資料沒有的話，藉這次儲存順便補一個，之後編輯內容
   // 導致跟其他筆兜不起來時——例如改了租期——還是能靠這個 id 正確分組，不必再依賴比對欄位）。
   // 透過「新增下一個單元」流程進來：延用上一筆傳過來的 contractId，確保同一份契約底下的
@@ -5355,7 +5477,7 @@ function renderArea(){
     html += `
     <tr data-zonerow="${idx}" data-kind="z" data-path="${idx}">
       <td>
-        <button type="button" class="btn-ghost" style="padding:2px 7px; font-size:11px; margin-right:8px;" data-toggle-zone="${idx}" title="展開／收合棟別明細">${expanded ? "▾" : "▸"} 棟別${hasBuildings ? `(${buildings.length})` : ""}</button>
+        <button type="button" class="btn-ghost" style="padding:2px 0; width:72px; text-align:center; font-size:11px; margin-right:8px; vertical-align:middle;" data-toggle-zone="${idx}" title="展開／收合棟別明細">${expanded ? "▾" : "▸"} 棟別${hasBuildings ? `(${buildings.length})` : ""}</button>
         ${z.zone}
       </td>
       <td class="num">${breakdownCell}</td>
@@ -6423,9 +6545,14 @@ dbBuildMulti("Building", "全部棟別", "棟", () => occBuildOptions().building
 dbBuildMulti("Status", "全部狀態", "種狀態", () => Object.values(OCC_STATUS), false, { prefix:"occ", store:occMulti, onChange:() => renderOcc() });
 dbBuildMulti("Client", "全部客戶", "位客戶", () => occBuildOptions().client, true, { prefix:"occ", store:occMulti, onChange:() => renderOcc() });
 document.getElementById("occClearAll").addEventListener("click", ()=>{ Object.values(occMulti).forEach(m => m.clear()); renderOcc(); });
-function occAsOfDate(){ const el = document.getElementById("occAsOf"); const d = el && el.value ? parseLocalDate(el.value) : null; return d || startOfLocalDay(TODAY); }
+// 查看日期：打字途中（例如年份只打了一兩碼、或按退格清空）不算數，沿用最後一個完整的日期，畫面不會跳來跳去
+function occDateOk(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v || "") && Number(String(v).slice(0, 4)) >= 1900; }
+function occAsOfDate(){
+  const el = document.getElementById("occAsOf"), v = el && occDateOk(el.value) ? el.value : (el && el.dataset.ok);
+  const d = v ? parseLocalDate(v) : null; return d || startOfLocalDay(TODAY);
+}
 function occSyncQuick(){
-  const el = document.getElementById("occAsOf"), cur = el.value || toDateInput(startOfLocalDay(TODAY));
+  const el = document.getElementById("occAsOf"), cur = el.dataset.ok || toDateInput(startOfLocalDay(TODAY));
   document.querySelectorAll("#occQuick .seg-btn").forEach(b => {
     const n = Number(b.dataset.n), d = n === 0 ? startOfLocalDay(TODAY) : vacQuickDate(n);
     b.title = dateText(toDateInput(d));
@@ -6434,12 +6561,16 @@ function occSyncQuick(){
 }
 (function(){
   const el = document.getElementById("occAsOf");
-  el.value = toDateInput(startOfLocalDay(TODAY));
-  el.addEventListener("change", () => { if (!el.value) el.value = toDateInput(startOfLocalDay(TODAY)); renderOcc(); });
+  el.value = el.dataset.ok = toDateInput(startOfLocalDay(TODAY));
+  // 只有完整、合理的日期（年份 1900 以後）才更新畫面；年份打到一半（0002、0020…）或按退格清空時不動
+  const commit = () => { if (!occDateOk(el.value) || el.value === el.dataset.ok) return; el.dataset.ok = el.value; renderOcc(); };
+  el.addEventListener("input", commit);
+  el.addEventListener("change", commit);
+  el.addEventListener("blur", () => { if (!occDateOk(el.value)) el.value = el.dataset.ok; else commit(); });
   document.getElementById("occQuick").addEventListener("click", ev => {
     const b = ev.target.closest(".seg-btn"); if (!b) return;
     const n = Number(b.dataset.n);
-    el.value = toDateInput(n === 0 ? startOfLocalDay(TODAY) : vacQuickDate(n));
+    el.value = el.dataset.ok = toDateInput(n === 0 ? startOfLocalDay(TODAY) : vacQuickDate(n));
     renderOcc();
   });
 })();
@@ -6524,6 +6655,9 @@ function monthlyYearRange(){
     const s = parseLocalDate(r.start), e = parseLocalDate(r.end);
     if (s) years.add(s.getFullYear());
     if (e) years.add(e.getFullYear());
+  });
+  LEASE_DB.filter(r => r.stage === "預計進駐").forEach(r => {   // 預估收入會用到的年度（預計進駐的各階段起迄）
+    [r.start, r.end, ...((r.plan && r.plan.phases) || []).flatMap(p => [p.start, p.end])].forEach(x => { const d = parseLocalDate(x); if (d) years.add(d.getFullYear()); });
   });
   const arr = [...years];
   const min = Math.min(...arr), max = Math.max(...arr);
@@ -6742,7 +6876,7 @@ function computeMonthlyGroups(records, year){
   const calcRow = (leases) => {
     const cells = new Array(12).fill(0), tips = new Array(12).fill(""), free = new Array(12).fill(0), ups = new Array(12).fill(null);
     let rowTotal = 0, active = false;   // active：這一年裡有沒有任何一個月在租期內（整年都已到期／還沒開始的就不用列出來）
-    // 漲租標記：比較「這個月底」與「上個月底」仍在租的租約，空間（面積）一樣、但月租金（或管理費）變高 → 這個月是起漲月。
+    // 漲／降租標記：比較「這個月底」與「上個月底」仍在租的租約，空間（面積）一樣、但月租金（或管理費）變高／變低 → 這個月是起漲／起降月。
     // 跨續約（舊約到期、新約接上）、單元合併成一筆也算；空間有增減時無法判斷是漲租還是加租，不標。
     const rateOf = (r, d) => monthlyMetric === "mgmt" ? computeMgmtTotal(r, d) : (monthlyMetric === "combined" ? computeTotalRent(r, d) + (!isEquipIncome(r) ? computeMgmtTotal(r, d) : 0) : computeTotalRent(r, d));
     const snap = (y, m) => {
@@ -6753,20 +6887,18 @@ function computeMonthlyGroups(records, year){
     let prevSnap = snap(year - 1, 11);
     for (let m=0; m<12; m++){
       const curSnap = snap(year, m);
-      if (prevSnap.n && curSnap.n && prevSnap.area === curSnap.area && curSnap.rate > prevSnap.rate) ups[m] = { from:prevSnap.rate, to:curSnap.rate };
+      if (prevSnap.n && curSnap.n && prevSnap.area === curSnap.area && curSnap.rate !== prevSnap.rate) ups[m] = { dir: curSnap.rate > prevSnap.rate ? "up" : "down", from:prevSnap.rate, to:curSnap.rate };
       prevSnap = curSnap;
     }
     for (let m=0; m<12; m++){
       const lines = [], act = [];
       let each = 0;   // 逐個單元各自四捨五入後相加（只用來比對提示框要不要加註）
       leases.forEach(r=>{
-        if (leaseOverlapsMonth(r, year, m)){ act.push(r); each += monthlyValueFor(r, year, m); const t = monthCalcText(r, year, m); if (t) lines.push(t); }
+        if (leaseOverlapsMonth(r, year, m)){ act.push(r); each += monthlyValueFor(r, year, m); }
       });
       const val = monthlyGroupValue(act, year, m, monthlyMetric);
-      if (val !== each && lines.length) lines.push(`※ 同一份契約各單元依期間合併後再四捨五入：合計 ${fmtInt(val)}（逐單元相加為 ${fmtInt(each)}）`);
       cells[m] = val;
       if (act.length) active = true;
-      if (ups[m] && lines.length) lines.push(`↑ 這個月起漲：月底的完整月${monthlyMetric === "mgmt" ? "管理費" : "租金"} ${fmtInt(ups[m].from)} → ${fmtInt(ups[m].to)}`);
       tips[m] = lines.join("\n");
       const fd = act.reduce((t, r) => t + monthFreeDays(r, year, m), 0);
       free[m] = fd ? { days: fd, full: val === 0 } : ((act.length && val === 0 && monthlyMetric === "rent") ? { days: 0, full: true } : 0);   // 租金表單價填 0 的那幾期（例如進駐後某個月不收租）也算免租
@@ -6849,20 +6981,33 @@ function computeMonthlyGroups(records, year){
 
 const collapsedClients = new Set();   // 客戶底下的「各份契約」預設展開；使用者按 ▾ 收起的客戶記在這裡
 // 把某一組記錄（主表或設備表）畫進指定的 tbody，展開狀態用傳入的 Set 各自獨立記錄。
-function renderMonthlyTable(tbodyEl, countEl, records, year, expandedSet, emptyMessage, searching, asrs){
-  const { clientRows, zoneMap, zonesInOrder } = computeMonthlyGroups(records, year);
+function renderMonthlyTable(tbodyEl, countEl, records, year, expandedSet, emptyMessage, searching, asrs, fc){
+  const { clientRows, zoneMap, zonesInOrder: zonesBase } = computeMonthlyGroups(records, year);
+  // 簽約中／洽談中：算進各園區（園區只有預計進駐案子時也要有一列），並另外記下「實際」金額供表尾分開加總
+  let zonesInOrder = zonesBase;
+  const actualTot = new Array(12).fill(0), t1Tot = new Array(12).fill(0), t2Tot = new Array(12).fill(0);
+  if (fc){
+    fc.cases.filter(c => c.total).forEach(c => { if (!zoneMap.has(c.rec.zone)) zoneMap.set(c.rec.zone, { clients:[], parking:null, cells:new Array(12).fill(0), free:new Array(12).fill(0), total:0 }); });
+    const zOrd = zoneNames();
+    zonesInOrder = [...zoneMap.keys()].sort((a, b) => zoneFixedCmp(a, b, zOrd));
+    zoneMap.forEach((z, zn) => {
+      z.actual = z.cells.slice();
+      z.tents = fc.cases.filter(c => c.total && c.rec.zone === zn);
+      z.tents.forEach(c => { for (let m = 0; m < 12; m++) z.cells[m] += c.cells[m]; z.total += c.total; });
+    });
+  } else zoneMap.forEach(z => { z.actual = z.cells; z.tents = []; });
 
   if (countEl) countEl.textContent = `共 ${zonesInOrder.length} 個園區、${clientRows.length} 組（依園區、客戶）`;
 
-  if (clientRows.length === 0 && !asrs){
+  if (clientRows.length === 0 && !asrs && !(fc && fc.cases.some(c => c.total))){
     tbodyEl.innerHTML = `<tr><td colspan="15" style="text-align:center; color:var(--text-soft); padding:24px;">${emptyMessage}</td></tr>`;
     return;
   }
 
-  const UP_SVG = `<svg class="up-arrow" viewBox="0 0 8 10" width="7" height="9" aria-hidden="true"><path d="M4 9V1.2M1.2 4L4 1.2 6.8 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const UP_SVG = d => `<svg class="up-arrow${d === "down" ? " down" : ""}" viewBox="0 0 8 10" width="7" height="9" aria-hidden="true"><path d="${d === "down" ? "M4 1v7.8M1.2 6L4 8.8 6.8 6" : "M4 9V1.2M1.2 4L4 1.2 6.8 4"}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const monthCellsHtml = (arr, tips, free, ups) => arr.map((v, i)=>{
     const f = free && free[i];
-    const up = ups && ups[i] && v ? UP_SVG : "";
+    const up = ups && ups[i] && v ? UP_SVG(ups[i].dir) : "";
     const body = f && f.full ? `<span class="free-tag full">免租</span>` : `${f ? `<span class="free-tag">免</span>` : ""}${up}${v ? fmtInt(v) : "-"}`;
     return `<td class="num"${tips && tips[i] ? ` data-tip="${escHtml(tips[i])}" style="cursor:help;"` : ""}>${body}</td>`;
   }).join("");
@@ -6878,7 +7023,8 @@ function renderMonthlyTable(tbodyEl, countEl, records, year, expandedSet, emptyM
     const z = zoneMap.get(zoneName);
     if (skipZero && !z.total) return;
     z.clients.sort((a,b)=> String(a.client).localeCompare(String(b.client), "zh-Hant"));
-    for (let m=0; m<12; m++) monthGrandTotals[m] += z.cells[m];
+    for (let m=0; m<12; m++){ monthGrandTotals[m] += z.cells[m]; actualTot[m] += z.actual[m]; }
+    z.tents.forEach(c => { const a = tentLabelOf(c.rec) === "簽約中" ? t1Tot : t2Tot; for (let m = 0; m < 12; m++) a[m] += c.cells[m]; });
     grandTotal += z.total;
 
     const expanded = searching || expandedSet.has(zoneName);
@@ -6918,13 +7064,17 @@ function renderMonthlyTable(tbodyEl, countEl, records, year, expandedSet, emptyM
         </tr>`;
         });
       }
+      z.tents.forEach(c => {   // 簽約中／洽談中的預計進駐案子（尚未簽約，不是實際收入）
+        const r = c.rec, st = tentLabelOf(r), ph0 = ((r.plan && r.plan.phases) || [])[0] || {};
+        html += `<tr class="subrow"><td colspan="2" class="nm-c1">└ <span class="nm" style="white-space:nowrap;" title="預計進駐日 ${dateText(ph0.start || r.start)}">${escHtml(r.client)}${r.unit ? ` <span class="contract-n">${escHtml(r.unit)}</span>` : ""} <span class="pill ${statusPillClass(st)}" style="font-size:11px; padding:0 7px; line-height:17px;">${st}</span></span></td>${monthCellsHtml(c.cells, c.tips)}<td class="num computed">${fmtInt(c.total)}</td></tr>`;
+      });
     }
   });
 
   if (asrs){   // 收入總覽：ASRS 收入獨立一組（儲位服務收入＋ASRS服務收入），不歸在任何園區底下
     const key = "ASRS收入", expanded = searching || expandedSet.has(key);
     const comb = asrs.store.map((v, i) => v + asrs.svc[i]);
-    for (let m=0; m<12; m++) monthGrandTotals[m] += comb[m];
+    for (let m=0; m<12; m++){ monthGrandTotals[m] += comb[m]; actualTot[m] += comb[m]; }
     grandTotal += asrs.total;
     html += `<tr class="zone-row" style="font-weight:700; background:var(--gray-fill);">
       <td colspan="2"><button type="button" class="btn-ghost" style="padding:2px 7px; font-size:11px; margin-right:8px;${searching ? " pointer-events:none;" : ""}" data-toggle-zone="${key}" title="展開／收合">${expanded ? "▾" : "▸"}</button>ASRS 收入</td>
@@ -6933,12 +7083,16 @@ function renderMonthlyTable(tbodyEl, countEl, records, year, expandedSet, emptyM
     </tr>`;
     if (expanded){
       [["儲位服務收入", asrs.store], ["ASRS服務收入", asrs.svc]].forEach(([lb, arr]) => {
+        if (!sumArr(arr)) return;   // 整年都是 0 就不列
         html += `<tr class="subrow"><td colspan="2" class="nm-c1">└ ${lb}</td>${monthCellsHtml(arr)}<td class="num computed">${sumArr(arr) ? fmtInt(sumArr(arr)) : "-"}</td></tr>`;
       });
     }
   }
-  const totalCells = monthGrandTotals.map(v=>`<td class="num">${v ? fmtInt(v) : "-"}</td>`).join("");
-  const totalRow = `<tr style="font-weight:700; background:var(--gray-fill-strong);"><td colspan="2">合計</td>${totalCells}<td class="num computed">${grandTotal ? fmtInt(grandTotal) : "-"}</td></tr>`;
+  const sumRow = (label, arr, bg) => `<tr style="font-weight:700; background:var(--${bg});"><td colspan="2">${label}</td>${arr.map(v => `<td class="num">${v ? fmtInt(v) : "-"}</td>`).join("")}<td class="num computed">${sumArr(arr) ? fmtInt(sumArr(arr)) : "-"}</td></tr>`;
+  const totalRow = fc
+    ? sumRow("收入總計", monthGrandTotals, "gray-fill-strong") + `<tr class="fc-gap"><td colspan="15" style="padding:0; height:10px; border:0; background:var(--card, #fff);"></td></tr>`
+      + sumRow("實際收入合計", actualTot, "gray-fill") + (fc.sign ? sumRow("簽約中收入合計", t1Tot, "gray-fill") : "") + (fc.neg ? sumRow("洽談中收入合計", t2Tot, "gray-fill") : "") + sumRow("收入總計", monthGrandTotals, "gray-fill-strong")
+    : sumRow("實際收入合計", monthGrandTotals, "gray-fill-strong");
 
   tbodyEl.innerHTML = html + totalRow;
   // 月份格子：游標一靠近就浮出計算明細（用頁面上同一個浮動提示框，不靠瀏覽器慢吞吞的 title）
@@ -6963,7 +7117,7 @@ function renderMonthlyTable(tbodyEl, countEl, records, year, expandedSet, emptyM
 
 function refreshExpandAllBtn(btnEl, records, expandedSet){
   if (!btnEl) return;
-  const allZones = [...new Set(records.map(r=>r.zone))];
+  const allZones = [...new Set([...records.map(r=>r.zone), ...(window.__fcExtraZones || [])])];
   const allExpanded = allZones.length > 0 && allZones.every(z=>expandedSet.has(z));
   btnEl.textContent = allExpanded ? "全部收合" : "全部展開";
 }
@@ -7012,7 +7166,101 @@ function currentMonthlyExpandedSet(){
   return expandedMonthlyZones;
 }
 
+function monthlyPinSync(){
+  const tb = document.querySelector("#panel-monthly > .toolbar"); if (!tb) return;
+  tb.style.setProperty("--tbh", tb.offsetHeight + "px");
+  document.getElementById("panel-monthly").style.setProperty("--mbar", tb.offsetHeight + "px");
+  tb.classList.toggle("stuck", tb.getBoundingClientRect().top <= 0.5 && window.scrollY > 0);
+}
+window.addEventListener("scroll", monthlyPinSync, { passive:true });
+window.addEventListener("resize", monthlyPinSync);
+/* ---------------- 預估收入（已簽約 ＋ 簽約中 ＋ 洽談中）----------------
+   已簽約＝跟「收入總覽」同一個算法（含 ASRS）。簽約中、洽談中＝預計進駐的「費用明細」：每個階段的租金單價×坪數、管理費單價×坪數、
+   固定月費，依階段起迄逐月計入（有「每年調漲」就照調漲後的單價）；金額算法跟已簽約租約完全一樣（不足月按日、取整規則）。
+   洽談中全額計入。沒填費用明細、或缺租期起迄的案子不計入，在表上方列出來。 */
+// 預計進駐記錄上的免租期（freeStart／freeEnd／freeMgmt）切到某個階段的起迄之內；沒有交集就回傳 null
+function tentFreeClip(t, start, end){
+  if (!t || !t.freeStart || !t.freeEnd) return null;
+  const fs = t.freeStart > start ? t.freeStart : start, fe = (end && end < t.freeEnd) ? end : t.freeEnd;
+  if (fs > fe) return null;
+  return { freeStart:fs, freeEnd:fe, ...(t.freeMgmt ? { freeMgmt:true } : {}) };
+}
+function fcSynth(rec){
+  const phs = (rec.plan && Array.isArray(rec.plan.phases)) ? rec.plan.phases : [];
+  if (!phs.some(p => (p.items || []).length)) return { recs:[], why:"未填費用明細" };
+  const base = { zone:rec.zone, building:rec.building || "", floor:rec.floor || "", unit:rec.unit || "", unitIds:[], client:rec.client, stage:"已簽約",
+    contractId:rec.contractId || ("fc-" + rec.id), adjustType:"無調整", freq:1, pct:0, amt:0, override:null, ...(rec.prorate ? { prorate:rec.prorate } : {}) };
+  const out = [];
+  for (let i = 0; i < phs.length; i++){
+    const ph = phs[i], last = i === phs.length - 1;
+    const start = ph.start || (i === 0 ? rec.start : ""), end = ph.end || (last ? rec.end : "");
+    if (!start || !end || end < start) return { recs:[], why:"缺租期起迄" };
+    const area = Number(ph.area) || Number(rec.area) || 0, its = ph.items || [];
+    const sum = k => its.filter(x => x.kind === k).reduce((t, x) => t + (Number(x.price) || 0), 0);
+    const rentSum = sum("rent"), mgSum = sum("mgmt");
+    if (rentSum || mgSum){
+      const r = { ...base, category:"倉儲", start, end, area, baseUnit:rentSum, mgmt:mgSum };
+      { const fz = tentFreeClip(rec, start, end); if (fz) Object.assign(r, fz); }
+      const pct = Number(ph.pct) || 0;
+      if (pct > 0 && ph.adjFrom && rentSum > 0){
+        const ch = [];
+        for (let k = 0; k < 30; k++){
+          const d = cvAddYears(ph.adjFrom, k);
+          if (d > end) break;
+          if (d <= start) continue;
+          ch.push({ from:d, baseUnit:Math.round(rentSum * Math.pow(1 + pct / 100, k + 1) * 10000) / 10000, mgmt:mgSum, adjustType:"無調整", freq:1, pct:0, amt:0, override:null });
+        }
+        if (ch.length) r.priceChanges = ch;
+      }
+      out.push(r);
+    }
+    its.filter(x => x.kind === "fixed" && Number(x.amount)).forEach(x => out.push({ ...base, category:"設備", unit:x.name || "追加項目", unitIds:[], floor:"", area:1, baseUnit:Number(x.amount), mgmt:0, start, end }));
+  }
+  return { recs:out, why:"" };
+}
+// 目前這個畫面要算哪些費用：租金／管理費畫面＝倉儲的租金／管理費、設備畫面＝固定月費、收入總覽＝全部
+function fcRecsForView(recs){
+  if (monthlyView === "equip") return recs.filter(isEquipIncome);
+  if (monthlyView === "combined") return recs;
+  return recs.filter(r => !isEquipIncome(r));
+}
+function fcCase(rec, year){
+  const sy = fcSynth(rec);
+  if (!sy.recs.length) return { rec, why:sy.why, cells:null };
+  const recs = fcRecsForView(sy.recs), cells = new Array(12).fill(0), tips = new Array(12).fill("");
+  for (let m = 0; m < 12; m++){
+    const act = recs.filter(r => leaseOverlapsMonth(r, year, m));
+    if (!act.length) continue;
+    cells[m] = monthlyGroupValue(act, year, m, monthlyMetric);
+  }
+  return { rec, why:"", cells, tips, total:sumArr(cells) };
+}
+// 預計進駐的案子（簽約中、洽談中）在這一年、這個畫面的逐月金額
+function fcBuild(year, tokens){
+  const zo = zoneNames(), zi = z => { const k = zo.indexOf(z); return k < 0 ? 999 : k; };
+  const hit = r => !tokens.length || tokens.every(t => [r.zone, r.client, r.unit, r.building, r.floor].join(" ").toLowerCase().includes(t));
+  const all = LEASE_DB.filter(r => r.stage === "預計進駐" && hit(r) && (tentLabelOf(r) === "簽約中" ? fcOnSign : fcOnNeg))
+    .sort((a, b) => zi(a.zone) - zi(b.zone) || String(a.start).localeCompare(String(b.start)) || String(a.client).localeCompare(String(b.client), "zh-Hant"))
+    .map(r => fcCase(r, year));
+  const cases = all.filter(c => c.cells);
+  cases.sort((a, b) => (tentLabelOf(a.rec) === "簽約中" ? 0 : 1) - (tentLabelOf(b.rec) === "簽約中" ? 0 : 1));   // 簽約中排在洽談中前面（其餘維持上面的順序）
+  return { cases, skipped:all.filter(c => !c.cells), sign:fcOnSign, neg:fcOnNeg };
+}
+let fcOnSign = false, fcOnNeg = false;   // 「含簽約中」「含洽談中」兩個開關：預設都關閉＝只看實際收入
+// ASRS 畫面正在某一格輸入時：共用資料同步、存檔回傳等背景觸發的重畫先延後，不然整張表重建、游標就跳掉了。
+// 等離開輸入格時再補畫一次。自己存檔後要的重畫用 asrsRerender() 強制執行。
+let asrsRenderDeferred = false, asrsForceRender = false;
+function asrsTyping(){ const a = document.activeElement; return !!(a && a.classList && a.classList.contains("asrs-in")); }
+function asrsRerender(sel){
+  asrsRenderDeferred = false; asrsForceRender = true;
+  const sc = window.scrollY;
+  try{ renderMonthly(); } finally { asrsForceRender = false; }
+  window.scrollTo(0, sc);
+  if (sel){ const t = document.querySelector("#monthlyTbody " + sel); if (t) t.focus(); }
+}
 function renderMonthly(){
+  if (!asrsForceRender && monthlyView === "asrs" && asrsTyping()){ asrsRenderDeferred = true; return; }
+  requestAnimationFrame(monthlyPinSync);
   syncLeaseLabels();
   const yearSel = document.getElementById("monthlyYear");
   // 每次都重新計算年度選項（而不是只在下拉選單還沒選過值時才算一次）：
@@ -7040,17 +7288,28 @@ function renderMonthly(){
   const expandedSet = currentMonthlyExpandedSet();
 
   asrsRefreshBadge(isAsrsView);
+  { const fb = document.getElementById("fcBanner"); if (fb) fb.style.display = "none"; }
+  document.getElementById("fcSwitchWrap").style.display = isAsrsView ? "none" : "";
   if (isAsrsView){
-    document.getElementById("monthlyTitle").textContent = `${year} - ASRS 收入（元/月）`;
+    document.getElementById("monthlyTitle").textContent = `${year} - ASRS 收入`;
     renderAsrsView(document.getElementById("monthlyTbody"), document.getElementById("monthlyCount"), year, tokens);
     document.getElementById("monthlyExpandAllBtn").style.display = "none";
     return;
   }
-  document.getElementById("monthlyTitle").textContent = isEquip
-    ? `${year} - 設備收入（元/月）`
+  const fc = (fcOnSign || fcOnNeg) ? fcBuild(year, tokens) : null;
+  window.__fcExtraZones = fc ? [...new Set(fc.cases.filter(c => c.total).map(c => c.rec.zone))] : [];
+  document.getElementById("monthlyTitle").innerHTML = escHtml(isEquip
+    ? `${year} - 設備收入`
     : isCombined
-      ? `租賃收入總覽 - ${year}年 合計（租金＋管理費＋設備＋ASRS，元/月）`
-      : `${year} - ${metricLabel}收入（元/月）`;
+      ? `租賃收入總覽 - ${year}年 合計`
+      : `${year} - ${metricLabel}收入`) + (fc ? `<span class="title-sub">含${[fc.sign ? "簽約中" : "", fc.neg ? "洽談中" : ""].filter(Boolean).join("、")}</span>` : "");
+  { const fb = document.getElementById("fcBanner");
+    if (fc && fc.skipped.length){
+      const nm = c => `${c.rec.client}${c.rec.unit ? "-" + c.rec.unit : ""}（${c.why}）`;
+      fb.textContent = `${fc.skipped.length} 件預計進駐未計入：${fc.skipped.slice(0, 4).map(nm).join("、")}${fc.skipped.length > 4 ? "…" : ""}`;
+      fb.title = fc.skipped.map(nm).join("\n");
+      fb.style.display = "block";
+    } }
 
   renderMonthlyTable(
     document.getElementById("monthlyTbody"),
@@ -7058,7 +7317,8 @@ function renderMonthly(){
     records, year, expandedSet,
     searching ? "找不到符合的契約" : (isEquip ? "目前沒有設備租約資料" : "目前沒有租約資料"),
     searching,
-    isCombined ? asrsYearSummary(year, tokens) : null
+    isCombined ? asrsYearSummary(year, tokens) : null,
+    fc
   );
 
   refreshExpandAllBtn(document.getElementById("monthlyExpandAllBtn"), allRecords, expandedSet);
@@ -7066,6 +7326,8 @@ function renderMonthly(){
 }
 
 document.getElementById("monthlyYear").addEventListener("change", renderMonthly);
+document.getElementById("fcSwitchSign").addEventListener("change", ev => { fcOnSign = ev.target.checked; renderMonthly(); });
+document.getElementById("fcSwitchNeg").addEventListener("change", ev => { fcOnNeg = ev.target.checked; renderMonthly(); });
 { const inp = document.getElementById("monthlySearch"), clr = document.getElementById("monthlySearchClear");
   let tm = null;
   const sync = () => { clr.style.display = inp.value.trim() ? "" : "none"; };
@@ -7088,7 +7350,7 @@ document.querySelectorAll("#monthlyViewToggle .seg-btn").forEach(btn=>{
 document.getElementById("monthlyExpandAllBtn").addEventListener("click", ()=>{
   const records = currentMonthlyRecords();
   const expandedSet = currentMonthlyExpandedSet();
-  const allZones = [...new Set(records.map(r=>r.zone))];
+  const allZones = [...new Set([...records.map(r=>r.zone), ...(window.__fcExtraZones || [])])];
   const allExpanded = allZones.length > 0 && allZones.every(z=>expandedSet.has(z));
   if (allExpanded){
     expandedSet.clear();
@@ -7121,15 +7383,48 @@ function asrsRecMonth(rec, y, mi){
   }
   return { amount, days, paid, dim };
 }
-const asrsKey = r => r.zone + "␟" + r.client;
+// 稼動費、超板費依「租賃單元」分開填：同一客戶有好幾個 ASRS 單元時，各單元各自一組（單價看該單元的契約）。
+// 同一個單元的續約、換價（好幾筆記錄）串成同一組。
+const asrsUnitName = r => String(r.unit || "").trim() || "ASRS 儲位";
+const asrsKey = r => r.zone + "␟" + r.client + "␟" + asrsUnitName(r);
 const asrsYm = (y, mi) => y + "-" + String(mi + 1).padStart(2, "0");
+// 依「園區＋客戶」分組，每組底下再分單元：{ key, zone, client, recs, units:[{ key, unit, recs }] }
+// 單元的判斷：每一筆 ASRS 項目都是一個單元；只有「同名、而且期間接續不重疊」的記錄（續約、換價、增補分段）才串成同一個單元。
+// 所以同一客戶新增第二個項目，就算沒改名，也會是另一個單元，不會被併掉。單元 key 用第一筆記錄的 id，改名也不會跑掉。
 function asrsGroupList(tokens){
   const all = signedLeases().filter(isAsrs);
-  const keep = (tokens && tokens.length) ? new Set(applyMonthlySearch(all, tokens).map(asrsKey)) : null;
+  const ck = r => r.zone + "␟" + r.client;
+  const keep = (tokens && tokens.length) ? new Set(applyMonthlySearch(all, tokens).map(ck)) : null;
   const m = new Map();
-  all.forEach(r => { const k = asrsKey(r); if (keep && !keep.has(k)) return; if (!m.has(k)) m.set(k, { key:k, zone:r.zone, client:r.client, recs:[] }); m.get(k).recs.push(r); });
+  all.forEach(r => {
+    const k = ck(r); if (keep && !keep.has(k)) return;
+    if (!m.has(k)) m.set(k, { key:k, zone:r.zone, client:r.client, recs:[] });
+    m.get(k).recs.push(r);
+  });
+  const endOf = r => r.end || "9999-12-31";
   const zo = zoneNames();
-  return [...m.values()].sort((a, b) => zoneFixedCmp(a.zone, b.zone, zo) || String(a.client).localeCompare(String(b.client), "zh-Hant"));
+  return [...m.values()].map(g => {
+    const units = [];
+    [...g.recs].sort((a, b) => String(a.start).localeCompare(String(b.start)) || String(a.id).localeCompare(String(b.id))).forEach(r => {
+      const nm = asrsUnitName(r);
+      // 接續：同名、跟這個單元裡每一筆都不重疊；有「續約自」指到這個單元的優先
+      const fits = u => u.recs.every(x => endOf(x) < r.start || endOf(r) < x.start);
+      let u = r.renewOf ? units.find(x => x.recs.some(y => String(y.contractId) === String(r.renewOf) || String(y.id) === String(r.renewOf)) && fits(x)) : null;
+      if (!u) u = units.find(x => x.unit === nm && fits(x));
+      if (!u){ u = { key:"u" + r.id, unit:nm, recs:[] }; units.push(u); }
+      u.recs.push(r);
+      if (r.start >= u.recs[0].start) u.unit = nm;   // 顯示最新那筆的名稱
+    });
+    // 同名的單元（例如兩個都叫「ASRS 儲位」）：名稱後面加板數區分
+    const cnt = {}; units.forEach(u => { cnt[u.unit] = (cnt[u.unit] || 0) + 1; });
+    units.forEach(u => { if (cnt[u.unit] > 1){ const last = u.recs[u.recs.length - 1]; u.unit = `${u.unit}（${fmtInt(Number(last.area) || 0)} 板）`; } });
+    return { ...g, units };
+  }).sort((a, b) => zoneFixedCmp(a.zone, b.zone, zo) || String(a.client).localeCompare(String(b.client), "zh-Hant"));
+}
+// 依單元 key 找回那個單元的所有記錄（存檔、讀舊值用）
+function asrsUnitRecs(key){
+  for (const g of asrsGroupList([])){ const u = g.units.find(x => x.key === key); if (u) return u.recs; }
+  return [];
 }
 function asrsEntry(recs, ym){
   let hit = null;
@@ -7160,14 +7455,14 @@ function asrsIsDue(y, mi){
 }
 function asrsMissing(){
   const out = [];
-  asrsGroupList([]).forEach(g => {
+  asrsGroupList([]).forEach(g => g.units.forEach(u => {
     for (let k = ASRS_REMIND_MONTHS; k >= 1; k--){
       const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - k, 1), y = d.getFullYear(), mi = d.getMonth();
-      const c = asrsMonthCalc(g.recs, y, mi); if (!c.active) continue;
-      const f = []; if (c.over === null) f.push("超板費"); if (asrsHasFee(g.recs) && c.times === null) f.push("稼動次數");
-      if (f.length) out.push({ client:g.client, y, mi, f });
+      const c = asrsMonthCalc(u.recs, y, mi); if (!c.active) continue;
+      const f = []; if (c.over === null) f.push("超板費"); if (asrsHasFee(u.recs) && c.times === null) f.push("稼動次數");
+      if (f.length) out.push({ client:g.units.length > 1 ? `${g.client} ${u.unit}` : g.client, y, mi, f });
     }
-  });
+  }));
   return out;
 }
 function asrsRefreshBadge(isAsrsView){
@@ -7188,31 +7483,63 @@ function asrsFixedTip(c, y, mi){
     return `${fmtInt(q)} 板 × ${Number(avg.toFixed(4))} 元/板/天 × ${i.paid} 天${i.days < i.dim ? `（當月只租 ${i.days} 天）` : ""}${i.days > i.paid ? `（免租 ${i.days - i.paid} 天）` : ""} = ${fmtInt(Math.round(i.amount))}`;
   }).join("\n");
 }
+// 輸入格顯示千分位（12,345）；存的是純數字
+function asrsFmtNum(v){ const n = Number(v); return isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits:2 }) : String(v); }
 // 存一格（超板費／稼動次數）。存在該月有效的那筆租約記錄上（原本就有這個月資料的話，存回同一筆）。
+// 先改本機資料、畫面立刻更新，不用等網路；共用資料庫的寫入在背景依序送出，失敗才提示並還原。
 let asrsSaveChain = Promise.resolve();
 function asrsSaveEntry(key, y, mi, field, raw){
-  asrsSaveChain = asrsSaveChain.then(() => asrsSaveNow(key, y, mi, field, raw)).catch(e => console.warn(e));
-  return asrsSaveChain;
+  const ch = asrsApplyLocal(key, y, mi, field, raw);
+  if (!ch) return false;
+  asrsSaveChain = asrsSaveChain.then(() => asrsPushRemote(ch)).catch(e => console.warn(e));
+  return true;
 }
-async function asrsSaveNow(key, y, mi, field, raw){
-  const recs = signedLeases().filter(r => isAsrs(r) && asrsKey(r) === key);
-  const ym = asrsYm(y, mi), hit = asrsEntry(recs, ym);
-  let host = hit ? hit.rec : recs.filter(r => leaseOverlapsMonth(r, y, mi)).sort((a, b) => String(b.start).localeCompare(String(a.start)))[0] || recs[0];
-  const cur = host && LEASE_DB.find(r => String(r.id) === String(host.id)); if (!cur) return;
-  const t = String(raw).trim(), nv = t === "" ? null : Number(t);
-  const oldE = cur.asrsMonthly && cur.asrsMonthly[ym];
-  const old = (oldE && oldE[field] !== undefined && oldE[field] !== null) ? oldE[field] : null;
-  if (old === nv) return;
-  const next = cloneJson(cur), m = { ...(next.asrsMonthly || {}) }, e = { ...(m[ym] || {}) };
+// 背景存檔中的格子（id、月份、欄位、新值）：共用資料同步回來時伺服器可能還沒寫入，用這份清單補回去，畫面不會倒退
+const ASRS_PENDING = [];
+function asrsPatch(rec, ym, field, nv){
+  const next = cloneJson(rec), m = { ...(next.asrsMonthly || {}) }, e = { ...(m[ym] || {}) };
   if (nv === null) delete e[field]; else e[field] = nv;
   if (Object.keys(e).length) m[ym] = e; else delete m[ym];
   if (Object.keys(m).length) next.asrsMonthly = m; else delete next.asrsMonthly;
+  return next;
+}
+function asrsReapplyPending(){
+  ASRS_PENDING.forEach(pd => { const r = LEASE_DB.find(x => String(x.id) === pd.id); if (r) leaseLocalUpsert(asrsPatch(r, pd.ym, pd.field, pd.nv)); });
+}
+function asrsApplyLocal(key, y, mi, field, raw){
+  const recs = asrsUnitRecs(key);
+  const ym = asrsYm(y, mi), hit = asrsEntry(recs, ym);
+  let host = hit ? hit.rec : recs.filter(r => leaseOverlapsMonth(r, y, mi)).sort((a, b) => String(b.start).localeCompare(String(a.start)))[0] || recs[0];
+  const cur = host && LEASE_DB.find(r => String(r.id) === String(host.id)); if (!cur) return null;
+  const t = String(raw).trim(), nv = t === "" ? null : Number(t);
+  const oldE = cur.asrsMonthly && cur.asrsMonthly[ym];
+  const old = (oldE && oldE[field] !== undefined && oldE[field] !== null) ? oldE[field] : null;
+  if (old === nv) return null;
+  leaseLocalUpsert(asrsPatch(cur, ym, field, nv));
+  if (!USING_DB) persistState();
+  const pd = { id:String(cur.id), ym, field, nv };
+  if (USING_DB) ASRS_PENDING.push(pd);
+  return { pd, id:String(cur.id), y, mi, field, old, nv, label:`${cur.client}-${cur.unit}` };
+}
+async function asrsPushRemote(ch){
   if (USING_DB){
-    const { id, ...body } = next;
-    try{ await DB.collection("leases").doc(String(cur.id)).set(body); leaseLocalUpsert({ ...body, id:String(cur.id) }); }
-    catch(err){ await notify("儲存失敗，請稍後再試一次。"); console.warn(err); return; }
-  } else { leaseLocalUpsert(next); persistState(); }
-  await auditRecord({ action:"修改", entity:"lease", targetId:String(cur.id), label:`${cur.client}-${cur.unit}`, changes:[{ label:`${y}年${mi + 1}月 ${field === "over" ? "超板費" : "稼動次數"}`, from: fmtAuditVal(old), to: fmtAuditVal(nv) }] });
+    // 以送出當下本機最新的那一筆為底，再確認這一格的值（避免中間被同步資料蓋掉）
+    const base = LEASE_DB.find(r => String(r.id) === ch.id); if (!base){ ASRS_PENDING.splice(ASRS_PENDING.indexOf(ch.pd), 1); return; }
+    const latest = asrsPatch(base, ch.pd.ym, ch.field, ch.nv);
+    const { id, ...body } = latest;
+    try{ await DB.collection("leases").doc(ch.id).set(body); }
+    catch(err){
+      console.warn(err);
+      const i = ASRS_PENDING.indexOf(ch.pd); if (i >= 0) ASRS_PENDING.splice(i, 1);
+      const r = LEASE_DB.find(x => String(x.id) === ch.id);
+      if (r) leaseLocalUpsert(asrsPatch(r, ch.pd.ym, ch.field, ch.old));
+      if (!asrsTyping()) asrsRerender(""); else asrsRenderDeferred = true;
+      await notify("儲存失敗，請稍後再試一次。");
+      return;
+    }
+    const i = ASRS_PENDING.indexOf(ch.pd); if (i >= 0) ASRS_PENDING.splice(i, 1);
+  }
+  await auditRecord({ action:"修改", entity:"lease", targetId:ch.id, label:ch.label, changes:[{ label:`${ch.y}年${ch.mi + 1}月 ${ch.field === "over" ? "超板費" : "稼動次數"}`, from: fmtAuditVal(ch.old), to: fmtAuditVal(ch.nv) }] });
 }
 function bindMonthlyTip(tbodyEl){
   if (tbodyEl._tipBound) return;
@@ -7231,8 +7558,17 @@ function bindMonthlyTip(tbodyEl){
   });
   tbodyEl.addEventListener("mouseleave", hide);
 }
+// 每個單元逐月計算；客戶那一層（cm）＝各單元加總
 function asrsYearGroups(year, tokens){
-  return asrsGroupList(tokens).map(g => ({ ...g, cm: Array.from({ length:12 }, (_, m) => asrsMonthCalc(g.recs, year, m)) })).filter(g => g.cm.some(c => c.active));
+  return asrsGroupList(tokens).map(g => {
+    const units = g.units.map(u => ({ ...u, cm: Array.from({ length:12 }, (_, m) => asrsMonthCalc(u.recs, year, m)) })).filter(u => u.cm.some(c => c.active));
+    const cm = Array.from({ length:12 }, (_, m) => {
+      const cs = units.map(u => u.cm[m]);
+      return { active:cs.some(c => c.active), fixed:sumArr(cs.map(c => c.fixed)), over:sumArr(cs.map(c => c.over)), times:sumArr(cs.map(c => c.times)),
+        fee:sumArr(cs.map(c => c.fee)), store:sumArr(cs.map(c => c.store)), svc:sumArr(cs.map(c => c.svc)) };
+    });
+    return { ...g, units, cm };
+  }).filter(g => g.units.length);
 }
 function asrsYearSummary(year, tokens){
   const gs = asrsYearGroups(year, tokens);
@@ -7248,9 +7584,12 @@ function asrsExportRows(years, inRange){
     if (!gs.length) return;
     const store = new Array(12).fill(0), svc = new Array(12).fill(0);
     gs.forEach(g => {
-      const mk = (label, fn) => { const cells = g.cm.map((c, m) => (inRange(y, m) && c.active) ? fn(c) : ""); return [y, g.zone, `${g.client}｜${label}`, ...cells, sumArr(cells)]; };
-      rows.push(mk("儲位租金", c => c.fixed), mk("超板費", c => c.over || 0));
-      if (asrsHasFee(g.recs)) rows.push(mk("稼動次數", c => c.times || 0), mk("稼動費", c => c.fee));
+      g.units.forEach(u => {
+        const nm = g.units.length > 1 ? `${g.client}｜${u.unit}` : g.client;
+        const mk = (label, fn) => { const cells = u.cm.map((c, m) => (inRange(y, m) && c.active) ? fn(c) : ""); return [y, g.zone, `${nm}｜${label}`, ...cells, sumArr(cells)]; };
+        rows.push(mk("儲位租金", c => c.fixed), mk("超板費", c => c.over || 0));
+        if (asrsHasFee(u.recs)) rows.push(mk("稼動次數", c => c.times || 0), mk("稼動費", c => c.fee));
+      });
       g.cm.forEach((c, m) => { if (inRange(y, m)){ store[m] += c.store; svc[m] += c.svc; } });
     });
     const line = (label, arr, kind) => { const r = [y, "ASRS", label, ...arr, sumArr(arr)]; if (kind) r.kind = kind; return r; };
@@ -7261,7 +7600,7 @@ function asrsExportRows(years, inRange){
 function renderAsrsView(tbody, countEl, year, tokens){
   bindMonthlyTip(tbody);
   const gs = asrsYearGroups(year, tokens);
-  countEl.textContent = `共 ${gs.length} 個客戶`;
+  countEl.textContent = `共 ${gs.length} 個客戶`;   // 客戶底下可能有好幾個 ASRS 單元
   if (!gs.length){
     tbody.innerHTML = `<tr><td colspan="15" style="text-align:center; color:var(--text-soft); padding:24px;">${tokens.length ? "找不到符合的契約" : "目前沒有 ASRS 租約（資料庫新增租約時，類型選「ASRS 儲位」）"}</td></tr>`;
     return;
@@ -7271,22 +7610,26 @@ function renderAsrsView(tbody, countEl, year, tokens){
   const store = new Array(12).fill(0), svc = new Array(12).fill(0);
   let html = "";
   gs.forEach(g => {
-    const enc = encodeURIComponent(g.key), hasFee = asrsHasFee(g.recs);
     g.cm.forEach((c, m) => { store[m] += c.store; svc[m] += c.svc; });
-    const tot = g.cm.map(c => c.store + c.svc);
-    const inp = (f, m, c, val) => {
-      if (!c.active) return `<td class="num" style="color:var(--text-faint);">-</td>`;
-      const due = asrsIsDue(year, m) && val === null;
-      return `<td class="num"><input class="asrs-in${due ? " due" : ""}" type="text" inputmode="decimal" autocomplete="off" data-g="${enc}" data-f="${f}" data-m="${m}" value="${val === null ? "" : val}" placeholder="${due ? "待填" : ""}"></td>`;
-    };
+    const tot = g.cm.map(c => c.store + c.svc), multi = g.units.length > 1;
     html += `<tr class="zone-row" style="font-weight:700; background:var(--gray-fill);"><td colspan="2">${escHtml(g.client)} <span class="contract-n">${escHtml(g.zone)}</span></td>${cells(tot)}<td class="num computed">${num(sumArr(tot))}</td></tr>`;
-    html += `<tr class="subrow"><td colspan="2" class="nm-c1">└ 儲位租金（板數 × 單價 × 天數）</td>${cells(g.cm.map(c => c.fixed), g.cm.map((c, m) => c.active ? asrsFixedTip(c, year, m) : ""))}<td class="num computed">${num(sumArr(g.cm.map(c => c.fixed)))}</td></tr>`;
-    html += `<tr class="subrow"><td colspan="2" class="nm-c1">└ 超板費（填金額）</td>${g.cm.map((c, m) => inp("over", m, c, c.over)).join("")}<td class="num computed">${num(sumArr(g.cm.map(c => c.over)))}</td></tr>`;
-    if (hasFee){
-      const u = asrsFeeUnit(g.recs, year, 11);
-      html += `<tr class="subrow"><td colspan="2" class="nm-c1">└ 稼動次數（單價 ${Number(u)} 元/次）</td>${g.cm.map((c, m) => inp("times", m, c, c.times)).join("")}<td class="num computed">${num(sumArr(g.cm.map(c => c.times)))} </td></tr>`;
-      html += `<tr class="subrow"><td colspan="2" class="nm-c1">└ 稼動費</td>${cells(g.cm.map(c => c.fee), g.cm.map(c => (c.times && c.unit) ? `${c.times} 次 × ${Number(c.unit)} 元/次 = ${fmtInt(c.fee)}` : ""))}<td class="num computed">${num(sumArr(g.cm.map(c => c.fee)))}</td></tr>`;
-    }
+    // 客戶只有一個單元：明細直接列在客戶底下（跟以前一樣）；有好幾個單元：每個單元一個小標題，明細縮排在單元底下
+    g.units.forEach(u => {
+      const enc = encodeURIComponent(u.key), hasFee = asrsHasFee(u.recs), ind = multi ? "nm-c2" : "nm-c1";
+      const inp = (f, m, c, val) => {
+        if (!c.active) return `<td class="num" style="color:var(--text-faint);">-</td>`;
+        const due = asrsIsDue(year, m) && val === null;
+        return `<td class="num"><input class="asrs-in${due ? " due" : ""}" type="text" inputmode="decimal" autocomplete="off" data-g="${enc}" data-f="${f}" data-m="${m}" value="${val === null ? "" : asrsFmtNum(val)}" placeholder="${due ? "待填" : ""}"></td>`;
+      };
+      if (multi){ const ut = u.cm.map(c => c.store + c.svc); html += `<tr class="subrow" style="font-weight:600;"><td colspan="2" class="nm-c1">└ ${escHtml(u.unit)}</td>${cells(ut)}<td class="num computed">${num(sumArr(ut))}</td></tr>`; }
+      if (sumArr(u.cm.map(c => c.fixed))) html += `<tr class="subrow"><td colspan="2" class="${ind}">└ 儲位租金（板數 × 單價 × 天數）</td>${cells(u.cm.map(c => c.fixed), null)}<td class="num computed">${num(sumArr(u.cm.map(c => c.fixed)))}</td></tr>`;   // 整年儲位租金都是 0（只收稼動費／超板費）就不列
+      html += `<tr class="subrow"><td colspan="2" class="${ind}">└ 超板費（填金額）</td>${u.cm.map((c, m) => inp("over", m, c, c.over)).join("")}<td class="num computed">${num(sumArr(u.cm.map(c => c.over)))}</td></tr>`;
+      {   // 稼動次數一律列出；契約還沒填稼動費單價時標示出來，提醒去租約補
+        const pu = asrsFeeUnit(u.recs, year, 11);
+        html += `<tr class="subrow"><td colspan="2" class="${ind}">└ 稼動次數${hasFee ? `（單價 ${Number(pu)} 元/次）` : `<span style="color:var(--status-warning); font-weight:600;">（租約未填稼動費單價）</span>`}</td>${u.cm.map((c, m) => inp("times", m, c, c.times)).join("")}<td class="num computed">${num(sumArr(u.cm.map(c => c.times)))} </td></tr>`;
+        html += `<tr class="subrow"><td colspan="2" class="${ind}">└ 稼動費</td>${cells(u.cm.map(c => c.fee), null)}<td class="num computed">${num(sumArr(u.cm.map(c => c.fee)))}</td></tr>`;
+      }
+    });
   });
   const line = (label, arr, cls) => `<tr class="asrs-sum${cls ? " " + cls : ""}"><td colspan="2">${label}</td>${arr.map(v => `<td class="num">${num(v)}</td>`).join("")}<td class="num computed">${num(sumArr(arr))}</td></tr>`;
   html += line("儲位服務收入（租金＋超板費）", store) + line("ASRS服務收入（稼動費）", svc) + line("合計", store.map((v, i) => v + svc[i]), "strong");
@@ -7302,25 +7645,48 @@ function renderAsrsView(tbody, countEl, year, tokens){
         if (row[i + 1]) row[i + 1].focus(); else el.blur();
       } else if (ev.key === "Escape"){ el.value = el.defaultValue; el.blur(); }
     });
+    // 打字時即時加千分位，游標位置維持在原本的數字後面
+    tbody.addEventListener("input", ev => {
+      const el = ev.target; if (!(el.classList && el.classList.contains("asrs-in"))) return;
+      const v = el.value, pos = el.selectionStart || 0;
+      const digitsBefore = v.slice(0, pos).replace(/[^0-9.]/g, "").length;
+      let clean = v.replace(/[^0-9.]/g, ""); const dot = clean.indexOf(".");
+      if (dot >= 0) clean = clean.slice(0, dot + 1) + clean.slice(dot + 1).replace(/\./g, "");
+      const [ip, dp] = clean.split(".");
+      const fmt = (ip ? Number(ip).toLocaleString("en-US") : (dp !== undefined ? "0" : "")) + (dp !== undefined ? "." + dp : "");
+      if (fmt === v) return;
+      el.value = fmt;
+      let n = 0, k = 0; while (k < fmt.length && n < digitsBefore){ if (/[0-9.]/.test(fmt[k])) n++; k++; }
+      el.setSelectionRange(k, k);
+    });
     tbody.addEventListener("focusout", ev => {
       const el = ev.target; if (!(el.classList && el.classList.contains("asrs-in"))) return;
       const key = decodeURIComponent(el.dataset.g), f = el.dataset.f, m = Number(el.dataset.m);
       const year = Number(document.getElementById("monthlyYear").value);
       const raw = el.value.replace(/,/g, "").trim();
-      const recs = signedLeases().filter(r => isAsrs(r) && asrsKey(r) === key);
+      const recs = asrsUnitRecs(key);
       const ent = asrsEntry(recs, asrsYm(year, m)), oldV = (ent && ent.e[f] !== undefined && ent.e[f] !== null) ? String(ent.e[f]) : "";
-      if (raw === oldV) { el.value = oldV; return; }
-      if (raw !== "" && !(isFinite(Number(raw)) && Number(raw) >= 0 && (f !== "times" || Number.isInteger(Number(raw))))){
-        el.value = oldV; showToast(f === "times" ? "稼動次數要填 0 以上的整數" : "請填 0 以上的數字"); return;
+      if (raw === oldV || (raw !== "" && oldV !== "" && Number(raw) === Number(oldV))){
+        el.value = oldV === "" ? "" : asrsFmtNum(oldV);
+        if (tbody._needRender || asrsRenderDeferred){ tbody._needRender = false; const rel0 = ev.relatedTarget; const sel0 = (rel0 && rel0.classList && rel0.classList.contains("asrs-in")) ? `.asrs-in[data-g="${rel0.dataset.g}"][data-f="${rel0.dataset.f}"][data-m="${rel0.dataset.m}"]` : "";
+          setTimeout(() => { const a = document.activeElement; if (a && a.classList && a.classList.contains("asrs-in") && a.value !== a.defaultValue){ tbody._needRender = true; return; } asrsRerender(sel0); }, 0); }
+        return;
       }
+      if (raw !== "" && !(isFinite(Number(raw)) && Number(raw) >= 0 && (f !== "times" || Number.isInteger(Number(raw))))){
+        el.value = oldV === "" ? "" : asrsFmtNum(oldV); showToast(f === "times" ? "稼動次數要填 0 以上的整數" : "請填 0 以上的數字");
+        if (asrsRenderDeferred) setTimeout(() => { if (!asrsTyping()) asrsRerender(""); }, 0);
+        return;
+      }
+      if (!asrsSaveEntry(key, year, m, f, raw) && !tbody._needRender && !asrsRenderDeferred) return;
+      // 本機已更新：等焦點移到下一格後立刻重畫（不等網路），再把焦點放回同一格
       const rel = ev.relatedTarget;
       const nextSel = (rel && rel.classList && rel.classList.contains("asrs-in")) ? `.asrs-in[data-g="${rel.dataset.g}"][data-f="${rel.dataset.f}"][data-m="${rel.dataset.m}"]` : "";
-      asrsSaveEntry(key, year, m, f, raw).then(() => {
+      setTimeout(() => {
         const a = document.activeElement;
-        if (a && a.classList && a.classList.contains("asrs-in") && a.value !== a.defaultValue) return;   // 下一格正在輸入：不要重畫把它洗掉，等它自己存的時候再更新
-        renderMonthly();
-        if (nextSel && document.activeElement === document.body){ const t = tbody.querySelector(nextSel); if (t) t.focus(); }
-      });
+        if (a && a.classList && a.classList.contains("asrs-in") && a.value !== a.defaultValue){ tbody._needRender = true; return; }   // 下一格已經開始打字：先不重畫，等它離開時再一起更新
+        tbody._needRender = false;
+        asrsRerender(nextSel);
+      }, 0);
     });
   }
 }
@@ -8235,10 +8601,11 @@ function impBuildItem(raw, rowNo, ctx){
 
   // 案件狀態
   const stageK = impKey(S("stage"));
-  let tent = false;
+  let tent = false, tentSt = "洽談中";
   if (!stageK || /^(已簽約|簽約|已簽|租約)$/.test(stageK)) tent = false;
-  else if (/^(預計進駐|預計|預訂|預約)$/.test(stageK)) tent = true;
-  else it.errors.push(`案件狀態「${S("stage")}」無法辨識（請填「已簽約」或「預計進駐」，空白視為已簽約）`);
+  else if (/^(簽約中|簽約流程中)$/.test(stageK)){ tent = true; tentSt = "簽約中"; }
+  else if (/^(洽談中|洽談|談判中|預計進駐|預計|預訂|預約)$/.test(stageK)) tent = true;
+  else it.errors.push(`案件狀態「${S("stage")}」無法辨識（請填「已簽約」、「簽約中」或「洽談中」，空白視為已簽約）`);
 
   // 園區
   const zone = ZONE_AREA.find(z => sameName(z.zone, S("zone")));
@@ -8419,7 +8786,7 @@ function impBuildItem(raw, rowNo, ctx){
     else contractId = genNodeId();
     const rec = { zone:zone.zone, category:cat, building:loc.building, floor:loc.floor, unit:loc.unit, unitIds:loc.unitIds, client, start, end,
       area, baseUnit, adjustType, freq, pct, amt, override, mgmt, inputBy, sap, remark:S("remark"), contractId, ...(adjustUntil ? { adjustUntil } : {}), ...(freeStart ? { freeStart, freeEnd } : {}), ...(freeStart && freeMgmt ? { freeMgmt: true } : {}), ...(mgmtMode === "total" ? { mgmtMode } : {}), ...(incomeAs ? { incomeAs } : {}), ...(prorate === "actual" || prorate === "31" ? { prorate } : {}), ...(stageChanges.length ? { priceChanges: stageChanges } : {}) };
-    if (tent) Object.assign(rec, { category:"倉儲", end:"", baseUnit:0, adjustType:"無調整", freq:1, pct:0, amt:0, override:null, mgmt:0, sap:"", stage:"預計進駐" });
+    if (tent) Object.assign(rec, { category:"倉儲", end:"", baseUnit:0, adjustType:"無調整", freq:1, pct:0, amt:0, override:null, mgmt:0, sap:"", stage:"預計進駐", tentStatus: tentSt });
     it.rec = rec;
   }
   return it;
@@ -8602,7 +8969,7 @@ document.getElementById("importSelectNone").addEventListener("click", () => { if
 /* ---- 匯入預覽：直接修改有問題的列 ---- */
 const IE_FIELDS = [
   { sec:"基本資料" },
-  { k:"stage", type:"select", opts:["", "已簽約", "預計進駐"], blank:"（空白＝已簽約）" },
+  { k:"stage", type:"select", opts:["", "已簽約", "簽約中", "洽談中"], blank:"（空白＝已簽約）" },
   { k:"zone", type:"zone" }, { k:"category", type:"select", opts:["倉儲", "設備", "停車位", "ASRS"] },
   { k:"building", type:"building" }, { k:"floor" }, { k:"unit" }, { k:"client", wide:true }, { k:"area" },
   { sec:"租期" },
@@ -9741,25 +10108,24 @@ function renderHeadLeases(){
     return hlRowHtml(r, false, chain.length) + (hlExpanded.has(String(r.id)) ? chain.slice(1).map(o => hlRowHtml(o, true, 1)).join("") : "");
   }).join("");
 }
-// 園區、狀態篩選：跟「租出契約」一樣可以複選，都不勾＝全部。
+// 園區、狀態篩選：跟「租出契約」一樣可以複選，預設全部勾選＝全部。
 const hlZoneMenu = document.getElementById("hlZoneMenu"), hlZoneBtn = document.getElementById("hlZoneBtn");
 const hlStatusMenu = document.getElementById("hlStatusMenu"), hlStatusBtn = document.getElementById("hlStatusBtn");
-function hlZoneSelected(){ return [...hlZoneMenu.querySelectorAll("input[type=checkbox]:checked")].map(i => i.value); }
-function hlStatusSelected(){ return [...hlStatusMenu.querySelectorAll("input[type=checkbox]:checked")].map(i => i.value); }
+function hlZoneSelected(){ return mVals(hlZoneMenu); }
+function hlStatusSelected(){ return mVals(hlStatusMenu); }
 function hlUpdateFilterBtns(){
   const z = hlZoneSelected();
-  hlZoneBtn.firstChild.textContent = (!z.length ? "全部園區" : (z.length <= 2 ? z.join("、") : `已選 ${z.length} 個園區`)) + " ";
+  hlZoneBtn.firstChild.textContent = mLabel(z, "全部園區", "個園區") + " ";
   hlZoneBtn.classList.toggle("on", z.length > 0);
-  const st = [...hlStatusMenu.querySelectorAll("input[type=checkbox]:checked")].map(i => i.parentElement.textContent.trim());
-  hlStatusBtn.firstChild.textContent = (!st.length ? "全部狀態" : (st.length <= 2 ? st.join("、") : `已選 ${st.length} 種狀態`)) + " ";
-  hlStatusBtn.classList.toggle("on", st.length > 0);
+  const sv = hlStatusSelected(), nameOf = v => { const i = mItems(hlStatusMenu).find(x => x.value === v); return i ? i.parentElement.textContent.trim() : v; };
+  hlStatusBtn.firstChild.textContent = mLabel(sv, "全部狀態", "種狀態", nameOf) + " ";
+  hlStatusBtn.classList.toggle("on", sv.length > 0);
 }
 function hlRenderZoneMenu(){
   const names = [...new Set([...ZONE_AREA.map(z => z.zone), ...HEAD_LEASES.map(r => r.zone)])];
-  const keep = hlZoneSelected().filter(z => names.includes(z));
-  hlZoneMenu.innerHTML = names.map(z => `<label><input type="checkbox" value="${escHtml(z)}"${keep.includes(z) ? " checked" : ""}> ${escHtml(z)}</label>`).join("")
-    + '<button type="button" class="multi-clear" id="hlZoneClear">清除（顯示全部）</button>';
-  document.getElementById("hlZoneClear").addEventListener("click", () => { hlZoneMenu.querySelectorAll("input").forEach(i => i.checked = false); hlUpdateFilterBtns(); renderHeadLeases(); });
+  const prev = hlZoneSelected(), keep = prev[0] === MULTI_NONE ? prev : prev.filter(z => names.includes(z));
+  hlZoneMenu.innerHTML = M_ALL_HTML + names.map(z => `<label><input type="checkbox" value="${escHtml(z)}"> ${escHtml(z)}</label>`).join("");
+  mSet(hlZoneMenu, keep);
   hlUpdateFilterBtns();
 }
 [[hlZoneBtn, hlZoneMenu], [hlStatusBtn, hlStatusMenu]].forEach(([btn, menu]) => {
@@ -9767,7 +10133,7 @@ function hlRenderZoneMenu(){
   menu.addEventListener("click", (e) => e.stopPropagation());
   menu.addEventListener("change", () => { hlUpdateFilterBtns(); renderHeadLeases(); });
 });
-document.getElementById("hlStatusClear").addEventListener("click", () => { hlStatusMenu.querySelectorAll("input").forEach(i => i.checked = false); hlUpdateFilterBtns(); renderHeadLeases(); });
+mInstall(hlZoneMenu); mInstall(hlStatusMenu); mSet(hlStatusMenu, []); hlUpdateFilterBtns();
 document.getElementById("hlSearch").addEventListener("input", renderHeadLeases);
 document.getElementById("hlTbody").addEventListener("dblclick", (e)=>{
   if (e.target.closest("[data-hldel]") || e.target.closest("[data-hlhist]") || e.target.closest("[data-hlrenew]") || e.target.closest("a")) return;
@@ -10720,8 +11086,20 @@ function computeCostRows(year){
   // 續約串成一列：同一串續約（新版本「續約自」舊版本）的各版本，每個月的租金加總，以最新版本的園區與名稱顯示。
   hlLatestList().forEach(latest => {
     const chain = hlChainOf(latest);
-    const cells = new Array(12).fill(0), free = new Array(12).fill(false);
+    const cells = new Array(12).fill(0), free = new Array(12).fill(false), chg = new Array(12).fill(null);
     let active = false;
+    // 異動標記：比較「這個月底」與「上個月底」仍在租的版本，承租坪數一樣、但完整月租金變高／變低 → 這個月是調漲／調降月（跨續約也算；坪數有增減時不標）
+    const snapAt = (y, m) => {
+      const d = new Date(y, m + 1, 0); let n = 0, area = 0, rate = 0;
+      chain.forEach(r => { const s0 = parseLocalDate(r.start), e0 = parseLocalDate(r.end); if (s0 && e0 && s0 <= d && e0 >= d){ n++; area += Number(r.area) || 0; rate += hlRentAmt(r, d); } });
+      return { n, area: Math.round(area * 100) / 100, rate };
+    };
+    let prevSnap = snapAt(year - 1, 11);
+    for (let m = 0; m < 12; m++){
+      const cur = snapAt(year, m);
+      if (prevSnap.n && cur.n && prevSnap.area === cur.area && cur.rate !== prevSnap.rate) chg[m] = { dir: cur.rate > prevSnap.rate ? "up" : "down", from: prevSnap.rate, to: cur.rate };
+      prevSnap = cur;
+    }
     for (let m = 0; m < 12; m++){
       let amt = 0, anyFree = false;
       chain.forEach(r => { const c = hlMonthCost(r, year, m); amt += c.amt; if (c.free) anyFree = true; if (c.active) active = true; });
@@ -10730,7 +11108,7 @@ function computeCostRows(year){
     if (!active) return;
     const root = chain[chain.length - 1];
     const nm = chain.map(r => r.contractName).find(Boolean) || `${latest.lessor}-${latest.zone}`;
-    rows.push({ r:root, zone:latest.zone, name:nm, cells, free, total: cells.reduce((a, b) => a + b, 0) });
+    rows.push({ r:root, zone:latest.zone, name:nm, cells, free, chg, total: cells.reduce((a, b) => a + b, 0) });
   });
   rows.sort((a, b) => {
     const oa = zoneOrder.indexOf(a.zone), ob = zoneOrder.indexOf(b.zone);
@@ -10747,7 +11125,7 @@ function renderCost(){
   const year = Number(sel.value);
   document.getElementById("costPrev").disabled = !years.includes(year - 1);
   document.getElementById("costNext").disabled = !years.includes(year + 1);
-  document.getElementById("costTitle").textContent = `租賃成本總覽 - ${year}年 成本合計（元/月）`;
+  document.getElementById("costTitle").textContent = `租賃成本總覽 - ${year}年 合計`;
   document.getElementById("costDesc").textContent = "依「租入契約」的租期、租金階段與調價規則，按月算出公司每月應付給業主的租金（租入契約沒有管理費），一份契約一列。起租月、到期月不足整月，依「月租金 ÷ 當月天數 × 付租天數」按日計算；免租期間不計租金（整月免租顯示「免租」）；租金階段或調價日落在月中時，從當天起改用新單價。";
   const tbody = document.getElementById("costTbody");
   const rows = computeCostRows(year);
@@ -10756,7 +11134,12 @@ function renderCost(){
     tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; color:var(--text-soft); padding:24px;">${HEAD_LEASES.length ? `${year} 年沒有在租期內的租入契約` : "目前沒有租入契約資料（到「資料庫」的「租入契約」新增）"}</td></tr>`;
     return;
   }
-  const cellsHtml = (arr, free) => arr.map((v, m) => `<td class="num">${v ? fmtInt(v) : (free && free[m] ? '<span class="cost-free">免租</span>' : "-")}</td>`).join("");
+  const ARW = d => `<svg class="chg-arrow ${d}" viewBox="0 0 8 10" width="7" height="9" aria-hidden="true"><path d="${d === "up" ? "M4 9V1.2M1.2 4L4 1.2 6.8 4" : "M4 1v7.8M1.2 6L4 8.8 6.8 6"}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const cellsHtml = (arr, free, chg) => arr.map((v, m) => {
+    const c = chg && chg[m] && v ? chg[m] : null;
+    const tip = c ? ` data-tip="${escHtml(`${c.dir === "up" ? "↑ 這個月起調漲" : "↓ 這個月起調降"}：月底的完整月租金 ${fmtInt(c.from)} → ${fmtInt(c.to)}`)}" style="cursor:help;"` : "";
+    return `<td class="num"${tip}>${v ? (c ? ARW(c.dir) : "") + fmtInt(v) : (free && free[m] ? '<span class="cost-free">免租</span>' : "-")}</td>`;
+  }).join("");
   const grand = new Array(12).fill(0); let grandTotal = 0;
   // 每份契約名稱結尾都一樣（例如「-倉儲不動產租賃契約」）時，列上只顯示前面不同的部分，整列才放得成一行；完整名稱放在游標提示
   const tail = n => { const k = String(n).lastIndexOf("-"); return k > 0 ? String(n).slice(k) : ""; };
@@ -10765,10 +11148,11 @@ function renderCost(){
   let html = rows.map(x => {
     for (let m = 0; m < 12; m++) grand[m] += x.cells[m];
     grandTotal += x.total;
-    return `<tr><td title="${escHtml(x.name)}">${escHtml(shortName(x.name))}</td>${cellsHtml(x.cells, x.free)}<td class="num computed">${x.total ? fmtInt(x.total) : "-"}</td></tr>`;
+    return `<tr><td title="${escHtml(x.name)}">${escHtml(shortName(x.name))}</td>${cellsHtml(x.cells, x.free, x.chg)}<td class="num computed">${x.total ? fmtInt(x.total) : "-"}</td></tr>`;
   }).join("");
   html += `<tr style="font-weight:700; background:var(--gray-fill-strong);"><td>合計</td>${cellsHtml(grand, null)}<td class="num computed">${grandTotal ? fmtInt(grandTotal) : "-"}</td></tr>`;
   tbody.innerHTML = html;
+  bindMonthlyTip(tbody);
 }
 function refreshCostIfVisible(){
   const p = document.getElementById("panel-cost");
