@@ -422,6 +422,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   .asrs-on #wrap_phased{order:-11;}
   .asrs-on #wrap_ltable{order:-10;}
   .asrs-on #wrap_prorate{order:-9;}
+  .asrs-on #wrap_asrstier{order:-10;}
+  .at-on #wrap_ltable, .at-on #wrap_phased{display:none !important;}
+  .at-vh{display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:13px;}
+  .at-vh input[type=date]{width:150px; padding:6px 8px; font-size:13px;}
+  .at-row, .at-rh{display:grid; grid-template-columns:minmax(120px,1fr) 110px 120px 120px 24px; gap:6px; align-items:center; margin:4px 0;}
+  .at-rh{font-size:12px; color:var(--text-soft); margin:0;}
+  .at-row input{padding:6px 8px; font-size:13px; width:100%; min-width:0;}
+  .at-row input[data-a=qty], .at-row input[data-a=price]{text-align:right;}
+  .at-amt{text-align:right; font-variant-numeric:tabular-nums; font-size:13px;}
+  .at-x{background:none; border:none; color:#c14343; cursor:pointer; font-size:16px; line-height:1;}
+  .at-sum-tbl{width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; border:1px solid var(--border); border-radius:8px; overflow:hidden;}
+  .at-sum-tbl th{background:#f7f8fa; font-weight:600; color:var(--text-soft); text-align:left; padding:7px 10px; font-size:12px;}
+  .at-sum-tbl td{padding:7px 10px; border-top:1px solid #eef0f3;}
+  .at-sum-tbl .num{text-align:right;}
+  .at-sum-tbl tbody tr{cursor:pointer;}
+  .at-sum-tbl tbody tr:hover{background:#f6f7f9;}
+  .at-sum-tbl .at-sub{color:var(--text-soft); font-size:12px; margin-left:4px;}
+  .at-sum-tbl .at-act{text-align:right; white-space:nowrap;}
+  .at-sum-tbl .at-act .at-x{margin-left:8px;}
+  #atEdBody .at-total{margin-left:auto; font-weight:700; font-variant-numeric:tabular-nums;}
+  .at-foot{display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:6px; font-size:12.5px;}
   #asrs_preview{margin-top:8px; padding:8px 12px; border-radius:8px; background:#fff7e8; color:#7a4a00; font-size:13px; font-weight:600;}
   .asrs-in{width:100%; min-width:64px; text-align:right; padding:3px 6px; border:1px solid var(--border); border-radius:6px; background:var(--card); color:var(--text); font:inherit; font-size:12.5px; font-variant-numeric:tabular-nums;}
   .asrs-in:focus{outline:2px solid #111; outline-offset:-1px;}
@@ -1224,6 +1245,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           </div>
           <div id="asrs_preview" style="display:none;"></div>
         </div>
+        <div class="form-field full hidden" id="wrap_asrstier">
+          <button type="button" class="btn-link-inline" id="atOpen">＋ 改成分段計價（各區段板數、單價不同）</button>
+          <div id="atBody" style="display:none;"></div>
+        </div>
         <div id="lt_legacy" style="display:none;">
         <div class="form-field tent-hide">
           <label id="label_baseunit">首年單位租金（元/坪） <span class="req">*</span></label>
@@ -1451,6 +1476,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   </div>
 </div>
 
+<div class="overlay" id="atOverlay">
+  <div class="modal" style="max-width:640px;">
+    <h3 id="atEdTitle">分段計價</h3>
+    <p class="sub">每一段填板數與每板每天單價；各段加總＝每日最低計價板數。</p>
+    <div id="atEdBody"></div>
+    <div class="modal-actions"><button type="button" class="btn btn-secondary" id="atEdCancel">取消</button><button type="button" class="btn btn-primary" id="atEdOk">確定</button></div>
+  </div>
+</div>
 <div class="overlay" id="amendOverlay">
   <div class="modal" style="max-width:780px;">
     <h3>增補契約</h3>
@@ -1685,6 +1718,9 @@ function persistState(){
 }
 
 /* ---------------- 共用資料庫（多人共用時走這條路，取代上面的本機儲存） ---------------- */
+// ASRS 功能開關：false＝整個 ASRS 先隱藏（收入總覽的 ASRS 頁籤、新增租約的 ASRS 類型、資料庫列表與類型篩選、
+// 收入總覽與匯出裡的 ASRS 收入都不顯示，也不計入合計）。已經存的 ASRS 資料全部保留，改回 true 就會原樣恢復。
+const ASRS_ON = false;
 let USING_DB = false;   // true = 已連上大家共用的即時資料庫；false = 僅存在這個瀏覽器
 let DB = null;
 let USING_DOWNLOADS = false;   // true = 透過 Claude 平台的下載授權匯出檔案（僅支援 CSV）
@@ -2868,6 +2904,7 @@ document.addEventListener("click", closeFilterMenus);
 dbStageFilter.addEventListener("change", renderDb);
 // 篩選：案件狀態＋類型（舊資料沒有類型或叫「廠房」的一律當倉儲）
 function dbStageMatch(r){
+  if (!ASRS_ON && isAsrs(r)) return false;
   const v = dbStageFilter.value;
   if (v && (v === "預計進駐" ? r.stage !== "預計進駐" : r.stage === "預計進駐")) return false;
   const sel = dbCategorySelected();
@@ -3477,7 +3514,7 @@ async function leaseMoveItem(rec, items, idx, dir){
 function renderLeaseNav(rec){
   const box = document.getElementById("leaseNav");
   const cid = rec ? rec.contractId : prefillContractId;
-  const items = rec ? leaseGroupItems(rec) : contractItems(cid);
+  const items = (rec ? leaseGroupItems(rec) : contractItems(cid)).filter(r => ASRS_ON || !isAsrs(r) || (rec && String(r.id) === String(rec.id)));
   const draftChip = (leaseNavDraft && leaseNavDraft.cid && leaseNavDraft.cid === cid && DRAFTS.some(d => String(d.id) === String(leaseNavDraft.id)) && String(leaseNavDraft.id) !== String(currentDraftId)) ? leaseNavDraft : null;
   const total = items.length + (rec ? 0 : 1);   // 新項目本身也算一格
   if (total < 2 && !draftChip){ box.style.display = "none"; box.innerHTML = ""; return; }
@@ -3514,6 +3551,9 @@ function openLeaseModal(existingRec, prefill, opts){
   addForm.reset();
   TP = { on:false, phases:[] };
   PHF = { on:false, rentMode:"unit", mgmtMode:"unit", phases:[] };
+  AT = (existingRec && isAsrs(existingRec) && Array.isArray(existingRec.asrsTiers) && existingRec.asrsTiers.length)
+    ? { on:true, vers:cloneJson(existingRec.asrsTiers).map(v => ({ from:v.from, rows:(v.rows || []).map(r => ({ label:r.label || "", qty:r.qty, price:r.price })) })) }
+    : { on:false, vers:[] };
   addForm.querySelectorAll(".field-error").forEach(el => el.classList.remove("field-error"));
   refreshZoneDropdowns();
   // 案件狀態要在畫單元勾選清單之前先決定好，勾選清單才知道要用哪一種規則判斷單元能不能選。
@@ -3737,6 +3777,7 @@ document.getElementById("draftLeaseBtn").addEventListener("click", async ()=>{
    存在記錄的 plan.phases；多階段時，記錄本身的 start／end／area 取第一階段進駐日、最後階段租期迄、第一階段坪數，
    出租率總覽用 getBookings() 把每個階段各展成一筆（每階段自己的坪數與起迄），所以圖表不用改。 */
 let TP = { on:false, phases:[] };
+let AT = { on:false, vers:[] };   // ASRS 分段計價（見下方「ASRS 分段計價」）
 const TP_KINDS = { rent:"租金", mgmt:"管理費", fixed:"固定月費" };
 const tpEl = id => document.getElementById(id);
 function tpBlankPhase(){ return { name:"", start:"", end:"", area:"", items:[], pct:"", adjFrom:"" }; }
@@ -4496,7 +4537,7 @@ function updateCategoryFields(){
       ? "設備，或不隸屬特定區域的「追加項目租金」（每月固定金額）：數量填 1、單價填每月金額即可。單純記帳用，不計入出租率總覽的坪數；月租金會獨立列在「租賃收入總覽」的「設備」報表，不跟倉儲/停車位的合計混在一起。"
       : "";
   addForm.classList.toggle("asrs-on", isAsrsC);
-  document.getElementById("wrap_actfee").classList.toggle("hidden", !isAsrsC);
+  document.getElementById("wrap_actfee").classList.toggle("hidden", !isAsrsC || !ASRS_ACTFEE_ON);
   syncBuildingVis();
   { const h = document.getElementById("lt_hint"); if (h){ if (!h.dataset.orig) h.dataset.orig = h.textContent; h.textContent = isAsrsC ? "每一列＝「從這天起」的單價（元/板/天）。價格有調整就新增一列，填新的生效日與單價。" : h.dataset.orig; } }
   document.getElementById("label_unit").innerHTML = isAsrsC ? `ASRS 單元名稱 <span class="req">*</span>` : `單元 <span class="req">*</span>`;
@@ -4506,7 +4547,7 @@ function updateCategoryFields(){
     document.getElementById("label_baseunit").innerHTML = `單價（元/板/天） <span class="req">*</span>`;
     document.getElementById("categoryHint").textContent = "月租金 ＝ 板數 × 每板每天 × 當月天數，不計入出租率坪數。";
   }
-  asrsFormPreview();
+  atRender(); asrsFormPreview();
 }
 fCategory.addEventListener("change", ()=>{
   updateCategoryFields(); updateUnitPicker();
@@ -4598,8 +4639,147 @@ function ltReadRows(){
   return out;
 }
 const ltHasData = () => ltReadRows().some(r => r.unit !== "" || r.rent !== "");
+/* ---------- ASRS 分段計價：一個生效日底下好幾段，每段自己的板數與每板每天單價（例：1～30,000 板 12 元、37,001～60,000 板 8.9 元）。
+   記錄存在 rec.asrsTiers：[{ from:"YYYY-MM-DD", rows:[{ label, qty, price }] }]；每天金額＝Σ 板數 × 單價，板數合計＝每日最低計價板數。 ---------- */
+const atEl = id => document.getElementById(id);
+const atDaily = rows => (rows || []).reduce((t, r) => t + (Number(r.qty) || 0) * (Number(r.price) || 0), 0);
+const atQty = rows => (rows || []).reduce((t, r) => t + (Number(r.qty) || 0), 0);
+function asrsTierAt(rec, day){   // 某一天適用的那一版分段
+  const vs = rec.asrsTiers || []; let cur = vs[0] || null;
+  vs.forEach(v => { const f = parseLocalDate(v.from); if (f && f <= day) cur = v; });
+  return cur;
+}
+function atBlankRow(){ return { label:"", qty:"", price:"" }; }
+// 表單裡只顯示每個生效日的總計（計價板數、每天金額、整月金額）；各段的板數與單價在彈出視窗裡維護（雙擊那一列，或按「編輯」）
+function atRender(){
+  const wrap = atEl("wrap_asrstier"), isA = fCategory.value === "ASRS" && !isTentForm();
+  wrap.classList.toggle("hidden", !isA);
+  addForm.classList.toggle("at-on", isA && AT.on);
+  atEl("f_area").readOnly = isA && AT.on;
+  atEl("atOpen").style.display = (isA && !AT.on) ? "" : "none";
+  const body = atEl("atBody");
+  body.style.display = (isA && AT.on) ? "" : "none";
+  if (!(isA && AT.on)){ body.innerHTML = ""; return; }
+  const st = atEl("f_start").value;
+  body.innerHTML = `<div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;"><label style="margin:0;">分段計價 <span class="req">*</span></label><button type="button" class="btn-link-inline" data-at="off" style="margin-left:auto; color:#c14343;">改回單一單價</button></div>
+    <table class="at-sum-tbl"><thead><tr><th>生效日</th><th class="num">計價板數</th><th class="num">每天金額</th><th class="num">31 天月份</th><th></th></tr></thead><tbody>`
+    + AT.vers.map((v, i) => { const d = atDaily(v.rows);
+      return `<tr data-v="${i}" title="雙擊編輯各段板數與單價"><td>${i === 0 ? `${escHtml(dateText(st) || "租期起")}<span class="at-sub">（租期起）</span>` : escHtml(dateText(v.from))}</td>
+        <td class="num">${fmtInt(atQty(v.rows))}</td><td class="num">${fmtInt(Math.round(d))}</td><td class="num">${fmtInt(Math.round(d * 31))}</td>
+        <td class="at-act"><button type="button" class="btn-link-inline" data-at="edit">編輯</button>${i > 0 ? `<button type="button" class="at-x" data-at="delver" title="刪除這個生效日">×</button>` : ""}</td></tr>`; }).join("")
+    + `</tbody></table><button type="button" class="btn-link-inline" data-at="addver" style="margin-top:6px;">＋ 新增生效日</button>`;
+  const v0 = AT.vers[0]; if (v0) atEl("f_area").value = atQty(v0.rows);
+  asrsFormPreview();
+}
+function atUpdate(){ atRender(); }
+// ---- 彈出視窗：編輯某一個生效日的各段 ----
+let ATE = null;   // { idx（-1＝新增生效日，-2＝第一次開啟分段計價）, from, rows }
+function atOpenEditor(idx, seed){
+  const v = idx >= 0 ? AT.vers[idx] : seed;
+  ATE = { idx, from: v.from || "", rows: cloneJson(v.rows).map(r => ({ label:r.label || "", qty:r.qty ?? "", price:r.price ?? "" })) };
+  if (!ATE.rows.length) ATE.rows.push(atBlankRow());
+  atEl("atEdTitle").textContent = idx === -2 ? "分段計價" : (idx === -1 ? "新增生效日" : "編輯分段計價");
+  atEdRender();
+  atEl("atOverlay").classList.add("open");
+  setTimeout(() => { const f = atEl("atEdBody").querySelector(ATE.idx === 0 || ATE.idx === -2 ? '[data-a="label"]' : '[data-a="from"]'); if (f) f.focus(); }, 30);
+}
+function atEdRender(){
+  const first = ATE.idx === 0 || ATE.idx === -2;
+  atEl("atEdBody").innerHTML = `<div class="at-vh">${first ? `<span>從租期起（${escHtml(dateText(atEl("f_start").value) || "請先填租期起")}）開始適用</span>` : `<span>生效日</span><input type="date" data-a="from" value="${escHtml(ATE.from)}"><span>起改為下面的板數與單價</span>`}</div>
+    <div class="at-rh"><span>區段（說明，選填）</span><span style="text-align:right;">板數</span><span style="text-align:right;">每板每天（元）</span><span style="text-align:right;">每天金額</span><span></span></div>
+    ${ATE.rows.map((r, k) => `<div class="at-row" data-r="${k}">
+      <input type="text" data-a="label" placeholder="例：1～30,000" value="${escHtml(r.label)}">
+      <input type="text" inputmode="numeric" data-a="qty" placeholder="0" value="${r.qty === "" ? "" : escHtml(Number(r.qty).toLocaleString("en-US"))}">
+      <input type="number" data-a="price" min="0" step="0.0001" placeholder="0" value="${escHtml(String(r.price))}">
+      <span class="at-amt" data-k="${k}"></span>
+      <button type="button" class="at-x" data-at="delrow" title="刪除這一段"${ATE.rows.length <= 1 ? " disabled style=\"opacity:.3; cursor:default;\"" : ""}>×</button></div>`).join("")}
+    <div class="at-foot"><button type="button" class="btn-link-inline" data-at="addrow">＋ 新增一段</button><span class="at-total" id="atEdTotal"></span></div>`;
+  atEdTotals();
+}
+function atEdTotals(){
+  ATE.rows.forEach((r, k) => { const c = atEl("atEdBody").querySelector(`.at-amt[data-k="${k}"]`); const d = (Number(r.qty) || 0) * (Number(r.price) || 0); if (c) c.textContent = d ? fmtInt(Math.round(d)) : ""; });
+  const t = atEl("atEdTotal"), d = atDaily(ATE.rows);
+  if (t) t.textContent = `合計 ${fmtInt(atQty(ATE.rows))} 板・每天 ${fmtInt(Math.round(d))} 元（31 天 ${fmtInt(Math.round(d * 31))}・30 天 ${fmtInt(Math.round(d * 30))}）`;
+}
+function atCloseEditor(){ atEl("atOverlay").classList.remove("open"); ATE = null; }
+async function atSaveEditor(){
+  const rows = ATE.rows.filter(r => r.label || r.qty !== "" || r.price !== "").map(r => ({ label:String(r.label).trim(), qty:Number(r.qty) || 0, price:Number(r.price) || 0 }));
+  if (!rows.length){ await notify("請至少填一段的板數與單價。", "分段計價"); return; }
+  const first = ATE.idx === 0 || ATE.idx === -2;
+  if (!first){
+    if (!ATE.from){ await notify("請填生效日。", "分段計價"); return; }
+    const st = atEl("f_start").value, en = atEl("f_end").value;
+    if (st && ATE.from <= st){ await notify("生效日要晚於租期起。", "分段計價"); return; }
+    if (en && ATE.from > en){ await notify("生效日不能晚於租期迄。", "分段計價"); return; }
+    if (AT.vers.some((v, i) => i > 0 && i !== ATE.idx && v.from === ATE.from)){ await notify("已經有這個生效日了。", "分段計價"); return; }
+  }
+  const v = { from: first ? "" : ATE.from, rows };
+  if (ATE.idx === -2) AT = { on:true, vers:[v] };
+  else if (ATE.idx === -1) AT.vers.push(v);
+  else AT.vers[ATE.idx] = v;
+  const v0 = AT.vers[0]; AT.vers = [v0, ...AT.vers.slice(1).sort((x, y) => String(x.from).localeCompare(String(y.from)))];
+  atCloseEditor();
+  atRender();
+}
+(function(){
+  const body = atEl("atBody"), ed = atEl("atEdBody");
+  atEl("atOpen").addEventListener("click", () => {
+    // 單一單價改成分段：把目前的板數、第一列單價帶進第一段
+    const row = ltReadRows()[0], q = Number(atEl("f_area").value) || "", u = (row && row.unit !== "") ? Number(row.unit) : "";
+    atOpenEditor(-2, { from:"", rows:[{ label:"", qty:q, price:u }, atBlankRow()] });
+  });
+  body.addEventListener("dblclick", ev => { const tr = ev.target.closest("tr[data-v]"); if (tr) atOpenEditor(Number(tr.dataset.v)); });
+  body.addEventListener("click", async ev => {
+    const b = ev.target.closest("[data-at]"); if (!b) return;
+    const act = b.dataset.at, tr = b.closest("tr[data-v]");
+    if (act === "off"){
+      if (!(await askConfirm("改回單一單價後，分段的設定會清掉，確定嗎？", "改回單一單價"))) return;
+      AT = { on:false, vers:[] }; atRender(); return;
+    }
+    if (act === "edit") atOpenEditor(Number(tr.dataset.v));
+    else if (act === "addver"){ const last = AT.vers[AT.vers.length - 1]; atOpenEditor(-1, { from:"", rows:last.rows }); }
+    else if (act === "delver"){
+      if (!(await askConfirm(`刪除 ${dateText(AT.vers[Number(tr.dataset.v)].from)} 起的分段設定？`, "刪除生效日"))) return;
+      AT.vers.splice(Number(tr.dataset.v), 1); atRender();
+    }
+  });
+  ed.addEventListener("input", ev => {
+    const el = ev.target, a = el.dataset.a; if (!a) return;
+    if (a === "from"){ ATE.from = el.value; return; }
+    const r = ATE.rows[Number(el.closest("[data-r]").dataset.r)];
+    if (a === "qty"){   // 板數打字時加千分位
+      const raw = el.value.replace(/[^0-9]/g, ""); r.qty = raw === "" ? "" : Number(raw);
+      const f = raw === "" ? "" : Number(raw).toLocaleString("en-US"); if (el.value !== f){ el.value = f; el.setSelectionRange(f.length, f.length); }
+    } else if (a === "price") r.price = el.value === "" ? "" : Number(el.value);
+    else r.label = el.value;
+    atEdTotals();
+  });
+  ed.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-at]"); if (!b) return;
+    if (b.dataset.at === "addrow"){ ATE.rows.push(atBlankRow()); atEdRender(); const ins = ed.querySelectorAll('.at-row [data-a="label"]'); if (ins.length) ins[ins.length - 1].focus(); }
+    else if (b.dataset.at === "delrow" && ATE.rows.length > 1){ ATE.rows.splice(Number(b.closest("[data-r]").dataset.r), 1); atEdRender(); }
+  });
+  atEl("atEdCancel").addEventListener("click", atCloseEditor);
+  atEl("atEdOk").addEventListener("click", atSaveEditor);
+  atEl("atOverlay").addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.isComposing && ev.target.tagName === "INPUT"){ ev.preventDefault(); ev.stopPropagation(); atSaveEditor(); } });
+  atEl("f_start").addEventListener("change", () => { if (AT.on) atRender(); });
+})();
+// 存檔前整理：回傳 { tiers } 或 { error }
+function atCollect(start, end){
+  const vers = AT.vers.map((v, i) => ({ from: i === 0 ? start : v.from, rows: v.rows.filter(r => r.label || r.qty !== "" || r.price !== "").map(r => ({ label:String(r.label || "").trim(), qty:Number(r.qty) || 0, price:Number(r.price) || 0 })) }));
+  for (let i = 0; i < vers.length; i++){
+    const v = vers[i], lab = i === 0 ? "分段計價" : `分段計價（${v.from ? dateText(v.from) : "第 " + (i + 1) + " 個生效日"}）`;
+    if (!v.from) return { error:`${lab}：請填生效日` };
+    if (i > 0 && (v.from <= vers[i - 1].from)) return { error:`${lab}：生效日要晚於上一個生效日` };
+    if (end && v.from > end) return { error:`${lab}：生效日不能晚於租期迄` };
+    if (!v.rows.length) return { error:`${lab}：至少要有一段` };
+    if (v.rows.some(r => r.qty < 0 || r.price < 0)) return { error:`${lab}：板數、單價不能是負數` };
+  }
+  return { tiers:vers };
+}
 function asrsFormPreview(){
   const el = document.getElementById("asrs_preview"); if (!el) return;
+  if (fCategory.value === "ASRS" && AT.on){ el.style.display = "none"; return; }   // 分段計價：總計表已經顯示金額
   const q = Number(document.getElementById("f_area").value) || 0, row = ltReadRows()[0], u = (row && row.unit !== "") ? Number(row.unit) : 0;
   if (fCategory.value !== "ASRS" || !(q > 0 && u > 0)){ el.style.display = "none"; return; }
   const d = q * u;
@@ -4943,7 +5123,16 @@ async function submitLeaseForm(){
     ltEl("f_baseunit").value = String(PHF.rentMode === "total" ? (p0.area > 0 ? Math.round(p0.rent / p0.area * 100) / 100 : 0) : p0.rent);
     ltEl("f_adjusttype").value = "無調整"; ltEl("f_freq").value = 1; ltEl("f_pct").value = ""; ltEl("f_amt").value = ""; ltEl("f_override").value = ""; ltEl("f_mgmt").value = "0";
   }
-  if (!tent && !phasedOn()){
+  let AT_C = null;
+  if (!tent && fCategory.value === "ASRS" && AT.on){
+    AT_C = atCollect(ltEl("f_start").value, ltEl("f_end").value);
+    if (AT_C.error){ await notify(AT_C.error, "分段計價還要補"); return; }
+    const v0 = AT_C.tiers[0], q0 = atQty(v0.rows);
+    ltEl("f_area").value = q0;
+    ltEl("f_baseunit").value = String(q0 > 0 ? Math.round(atDaily(v0.rows) / q0 * 10000) / 10000 : 0);   // 平均每板每天（只用來顯示；金額照各段計算）
+    ltEl("f_adjusttype").value = "無調整"; ltEl("f_freq").value = 1; ltEl("f_pct").value = ""; ltEl("f_amt").value = ""; ltEl("f_override").value = ""; ltEl("f_mgmt").value = "0";
+  }
+  if (!tent && !phasedOn() && !AT_C){
     if (fCategory.value === "ASRS") ltEl("f_mgmt").value = "0";
     ltRes = ltCollect();
     ltEl("f_baseunit").value = (ltRes.baseUnit > 0 || !ltRes.errors.length) ? String(ltRes.baseUnit) : "";   // 第一列填 0（尚未收租）也放行
@@ -5075,7 +5264,8 @@ async function submitLeaseForm(){
   // 每一筆都共用同一個 id。真正全新、獨立的一筆：產生一個新的 contractId。
   if (ltRes){   // 租金表的第二列起＝價格調整紀錄（已經含增補產生的那些，編輯時一起展開成列）
     if (ltRes.changes.length) recBody.priceChanges = ltRes.changes;
-  } else if (editingRecRef && editingRecRef.priceChanges) recBody.priceChanges = editingRecRef.priceChanges;
+  } else if (AT_C){ recBody.asrsTiers = AT_C.tiers; }   // 分段計價：價格變動都在 asrsTiers 裡，不用 priceChanges
+  else if (editingRecRef && editingRecRef.priceChanges) recBody.priceChanges = editingRecRef.priceChanges;
   if (editingRecRef && editingRecRef.amendLog) recBody.amendLog = editingRecRef.amendLog;
   recBody.contractId = editingRecRef ? (editingRecRef.contractId || genNodeId())
     : (prefillContractId || genNodeId());
@@ -5983,7 +6173,7 @@ function vacIsToday(){ return toDateInput(vacAsOf()) === toDateInput(TODAY); }
 // 算某一群租約＋預計進駐在「查看日期」當天的組成：已租（穩定）／即將到期（90 天內）／預計進駐（已到進駐日）／空置。
 // 空置＝登記坪數 − 已租；還沒到起租日／進駐日的租約與預計進駐，在那天之前一律算空置，不另外分類。
 // 續約接得上（續約起租日 ≤ 舊約到期日隔天）的舊約，到期日改看續約那份的到期日：已經續好的不算「即將到期」。有空檔就不接。
-let VAC_SUCC = null, VAC_CONT = new Set();
+let VAC_SUCC = null, VAC_CONT = new Set(), VAC_AUTO = new Map();   // VAC_AUTO：自動判斷的續約（舊約 id → 接續的新約）
 function vacSuccMap(){
   const m = new Map();
   VAC_CONT = new Set();
@@ -5999,16 +6189,34 @@ function vacSuccMap(){
       VAC_CONT.add(y);
     } });
   });
+  // 自動判斷續約：另外用「新增租約」建的新約，沒有「續約自」紀錄時，只要同園區、同客戶、租的是同一批單元（勾選的單元有重疊；
+  // 沒勾單元的就比單元名稱），而且新約在舊約到期隔天（或更早）起租、到期日比舊約晚，就視為舊約的續約，舊約不再算「即將到期」。
+  VAC_AUTO = new Map();
+  const ukey = u => String(u || "").replace(/\s+/g, "").toUpperCase();
+  const sameSpace = (a, b) => {
+    const ia = Array.isArray(a.unitIds) ? a.unitIds : [], ib = Array.isArray(b.unitIds) ? b.unitIds : [];
+    if (ia.length && ib.length && ia.some(id => ib.includes(id))) return true;
+    return !!ukey(a.unit) && ukey(a.unit) === ukey(b.unit);   // 勾選的單元對不上（例如舊資料的單元代號不同）時，再比單元名稱
+  };
+  const occAll = LEASE_DB.filter(x => isOccupancyLease(x) && x.start);
+  occAll.forEach(x => {
+    const e = parseLocalDate(x.end); if (!e) return;
+    e.setDate(e.getDate() + 1); const ns = toDateInput(e);
+    const hits = occAll.filter(y => y !== x && y.zone === x.zone && sameName(y.client, x.client) && sameSpace(x, y)
+      && y.start > x.start && y.start <= ns && (!y.end || y.end > x.end)
+      && !(x.contractId && y.contractId === x.contractId));
+    if (hits.length) VAC_AUTO.set(String(x.id), hits);
+  });
   return m;
 }
 function vacEndStr(r){
   if (!VAC_SUCC) VAC_SUCC = vacSuccMap();
   let cur = r, guard = 0;
-  while (cur && cur.contractId && guard++ < 20){
+  while (cur && (cur.contractId || VAC_AUTO.has(String(cur.id))) && guard++ < 20){
     const e = parseLocalDate(cur.end);
     if (!e) return "";
     const next = new Date(e); next.setDate(next.getDate() + 1);
-    const succ = (VAC_SUCC.get(cur.contractId) || []).filter(x => { const st = parseLocalDate(x.start); return st && st <= next && (!VAC_CONT.has(x) || (x.unit || "") === (cur.unit || "")); })
+    const succ = [...(VAC_SUCC.get(cur.contractId) || []), ...(VAC_AUTO.get(String(cur.id)) || [])].filter(x => { const st = parseLocalDate(x.start); return st && st <= next && (!VAC_CONT.has(x) || (x.unit || "") === (cur.unit || "")); })
       .sort((a, b) => String(b.end || "9999").localeCompare(String(a.end || "9999")))[0];
     if (!succ || succ === cur) break;
     cur = succ;
@@ -7258,7 +7466,15 @@ function asrsRerender(sel){
   window.scrollTo(0, sc);
   if (sel){ const t = document.querySelector("#monthlyTbody " + sel); if (t) t.focus(); }
 }
+// ASRS 隱藏時：拿掉收入總覽的 ASRS 頁籤、資料庫類型篩選的 ASRS 勾選項；新增租約的類型選單不提供 ASRS
+(function(){
+  if (ASRS_ON) return;
+  const tb = document.querySelector('#monthlyViewToggle [data-view="asrs"]'); if (tb) tb.remove();
+  const cf = document.querySelector('#dbCategoryMenu input[value="ASRS"]'); if (cf) cf.closest("label").remove();
+  const fo = document.querySelector('#f_category option[value="ASRS"]'); if (fo){ fo.hidden = true; fo.disabled = true; }
+})();
 function renderMonthly(){
+  if (monthlyView === "asrs" && !ASRS_ON) monthlyView = "rent";
   if (!asrsForceRender && monthlyView === "asrs" && asrsTyping()){ asrsRenderDeferred = true; return; }
   requestAnimationFrame(monthlyPinSync);
   syncLeaseLabels();
@@ -7317,7 +7533,7 @@ function renderMonthly(){
     records, year, expandedSet,
     searching ? "找不到符合的契約" : (isEquip ? "目前沒有設備租約資料" : "目前沒有租約資料"),
     searching,
-    isCombined ? asrsYearSummary(year, tokens) : null,
+    (isCombined && ASRS_ON) ? asrsYearSummary(year, tokens) : null,
     fc
   );
 
@@ -7365,6 +7581,9 @@ document.getElementById("monthlyExpandAllBtn").addEventListener("click", ()=>{
    （起租月、到期月只算在租的天數；月中換價、免租期都按天拆）。不計入出租率坪數。
    收入分兩類（會計科目）：儲位服務收入＝固定租金＋超板費；ASRS服務收入＝稼動費（次數 × 契約約定單價 actFee）。
    超板費（金額）、稼動次數每月由人填，存在記錄的 asrsMonthly：{ "YYYY-MM": { over, times } }。 */
+// 稼動費功能開關：false＝先隱藏（表單不顯示稼動費單價、報表不顯示稼動次數／稼動費、不計入收入、不提醒）。
+// 已經存的稼動費單價與每月稼動次數都保留在資料裡，之後改回 true 就會原樣恢復。
+const ASRS_ACTFEE_ON = false;
 const ASRS_REMIND_MONTHS = 3;   // 提醒只看最近這幾個已結束的月份，更早的歷史月份不吵人（空白格仍可隨時補填）
 const sumArr = a => a.reduce((t, v) => t + (Number(v) || 0), 0);
 function asrsRecMonth(rec, y, mi){
@@ -7379,7 +7598,8 @@ function asrsRecMonth(rec, y, mi){
     days++;
     if (fs && fe && dt >= fs && dt <= fe) continue;
     paid++;
-    amount += q * computeUnitRent(rec, dt);
+    if (rec.asrsTiers && rec.asrsTiers.length){ const v = asrsTierAt(rec, dt); amount += v ? atDaily(v.rows) : 0; }
+    else amount += q * computeUnitRent(rec, dt);
   }
   return { amount, days, paid, dim };
 }
@@ -7431,7 +7651,7 @@ function asrsEntry(recs, ym){
   recs.forEach(r => { const e = r.asrsMonthly && r.asrsMonthly[ym]; if (e && (!hit || String(r.start) >= String(hit.rec.start))) hit = { rec:r, e }; });
   return hit;
 }
-const asrsHasFee = recs => recs.some(r => Number(r.actFee) > 0);
+const asrsHasFee = recs => ASRS_ACTFEE_ON && recs.some(r => Number(r.actFee) > 0);
 function asrsFeeUnit(recs, y, mi){
   const a = new Date(y, mi, 1), b = new Date(y, mi + 1, 0);
   const act = recs.filter(r => parseLocalDate(r.start) <= b && (!r.end || parseLocalDate(r.end) >= a)).sort((x, z) => String(z.start).localeCompare(String(x.start)));
@@ -7446,7 +7666,7 @@ function asrsMonthCalc(recs, y, mi){
   const over = (ent && ent.e.over !== undefined && ent.e.over !== null) ? Number(ent.e.over) : null;
   const times = (ent && ent.e.times !== undefined && ent.e.times !== null) ? Number(ent.e.times) : null;
   const unit = asrsFeeUnit(recs, y, mi);
-  const fee = times ? Math.round(times * unit) : 0;
+  const fee = (ASRS_ACTFEE_ON && times) ? Math.round(times * unit) : 0;
   return { active: act.length > 0, act, fixed, over, times, unit, fee, store: fixed + (over || 0), svc: fee };
 }
 function asrsIsDue(y, mi){
@@ -7460,14 +7680,15 @@ function asrsMissing(){
       const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - k, 1), y = d.getFullYear(), mi = d.getMonth();
       const c = asrsMonthCalc(u.recs, y, mi); if (!c.active) continue;
       const f = []; if (c.over === null) f.push("超板費"); if (asrsHasFee(u.recs) && c.times === null) f.push("稼動次數");
-      if (f.length) out.push({ client:g.units.length > 1 ? `${g.client} ${u.unit}` : g.client, y, mi, f });
+      if (f.length) out.push({ client:`${g.client} ${u.unit}`, y, mi, f });
     }
   }));
   return out;
 }
 function asrsRefreshBadge(isAsrsView){
+  if (!ASRS_ON){ const d = document.getElementById("asrsDot"), b = document.getElementById("asrsBanner"); if (d) d.style.display = "none"; if (b) b.style.display = "none"; return; }
   const miss = asrsMissing(), dot = document.getElementById("asrsDot"), bn = document.getElementById("asrsBanner");
-  if (dot){ dot.style.display = miss.length ? "" : "none"; dot.textContent = miss.length; dot.title = "有月份還沒填超板費／稼動次數"; }
+  if (dot){ dot.style.display = miss.length ? "" : "none"; dot.textContent = miss.length; dot.title = ASRS_ACTFEE_ON ? "有月份還沒填超板費／稼動次數" : "有月份還沒填超板費"; }
   if (bn){
     if (isAsrsView && miss.length){
       bn.style.display = "block";
@@ -7585,7 +7806,7 @@ function asrsExportRows(years, inRange){
     const store = new Array(12).fill(0), svc = new Array(12).fill(0);
     gs.forEach(g => {
       g.units.forEach(u => {
-        const nm = g.units.length > 1 ? `${g.client}｜${u.unit}` : g.client;
+        const nm = `${g.client}｜${u.unit}`;
         const mk = (label, fn) => { const cells = u.cm.map((c, m) => (inRange(y, m) && c.active) ? fn(c) : ""); return [y, g.zone, `${nm}｜${label}`, ...cells, sumArr(cells)]; };
         rows.push(mk("儲位租金", c => c.fixed), mk("超板費", c => c.over || 0));
         if (asrsHasFee(u.recs)) rows.push(mk("稼動次數", c => c.times || 0), mk("稼動費", c => c.fee));
@@ -7593,7 +7814,7 @@ function asrsExportRows(years, inRange){
       g.cm.forEach((c, m) => { if (inRange(y, m)){ store[m] += c.store; svc[m] += c.svc; } });
     });
     const line = (label, arr, kind) => { const r = [y, "ASRS", label, ...arr, sumArr(arr)]; if (kind) r.kind = kind; return r; };
-    rows.push(line("儲位服務收入", store, "sub"), line("ASRS服務收入", svc, "sub"), line("ASRS收入合計", store.map((v, i) => v + svc[i]), "total"));
+    rows.push(line("儲位服務收入", store, "sub"), ...(ASRS_ACTFEE_ON ? [line("ASRS服務收入", svc, "sub")] : []), line("ASRS收入合計", store.map((v, i) => v + svc[i]), "total"));
   });
   return rows;
 }
@@ -7611,7 +7832,7 @@ function renderAsrsView(tbody, countEl, year, tokens){
   let html = "";
   gs.forEach(g => {
     g.cm.forEach((c, m) => { store[m] += c.store; svc[m] += c.svc; });
-    const tot = g.cm.map(c => c.store + c.svc), multi = g.units.length > 1;
+    const tot = g.cm.map(c => c.store + c.svc), multi = true;   // ASRS：就算只有一個單元也列出單元名稱
     html += `<tr class="zone-row" style="font-weight:700; background:var(--gray-fill);"><td colspan="2">${escHtml(g.client)} <span class="contract-n">${escHtml(g.zone)}</span></td>${cells(tot)}<td class="num computed">${num(sumArr(tot))}</td></tr>`;
     // 客戶只有一個單元：明細直接列在客戶底下（跟以前一樣）；有好幾個單元：每個單元一個小標題，明細縮排在單元底下
     g.units.forEach(u => {
@@ -7624,7 +7845,7 @@ function renderAsrsView(tbody, countEl, year, tokens){
       if (multi){ const ut = u.cm.map(c => c.store + c.svc); html += `<tr class="subrow" style="font-weight:600;"><td colspan="2" class="nm-c1">└ ${escHtml(u.unit)}</td>${cells(ut)}<td class="num computed">${num(sumArr(ut))}</td></tr>`; }
       if (sumArr(u.cm.map(c => c.fixed))) html += `<tr class="subrow"><td colspan="2" class="${ind}">└ 儲位租金（板數 × 單價 × 天數）</td>${cells(u.cm.map(c => c.fixed), null)}<td class="num computed">${num(sumArr(u.cm.map(c => c.fixed)))}</td></tr>`;   // 整年儲位租金都是 0（只收稼動費／超板費）就不列
       html += `<tr class="subrow"><td colspan="2" class="${ind}">└ 超板費（填金額）</td>${u.cm.map((c, m) => inp("over", m, c, c.over)).join("")}<td class="num computed">${num(sumArr(u.cm.map(c => c.over)))}</td></tr>`;
-      {   // 稼動次數一律列出；契約還沒填稼動費單價時標示出來，提醒去租約補
+      if (ASRS_ACTFEE_ON){   // 稼動次數一律列出；契約還沒填稼動費單價時標示出來，提醒去租約補
         const pu = asrsFeeUnit(u.recs, year, 11);
         html += `<tr class="subrow"><td colspan="2" class="${ind}">└ 稼動次數${hasFee ? `（單價 ${Number(pu)} 元/次）` : `<span style="color:var(--status-warning); font-weight:600;">（租約未填稼動費單價）</span>`}</td>${u.cm.map((c, m) => inp("times", m, c, c.times)).join("")}<td class="num computed">${num(sumArr(u.cm.map(c => c.times)))} </td></tr>`;
         html += `<tr class="subrow"><td colspan="2" class="${ind}">└ 稼動費</td>${cells(u.cm.map(c => c.fee), null)}<td class="num computed">${num(sumArr(u.cm.map(c => c.fee)))}</td></tr>`;
@@ -7632,7 +7853,7 @@ function renderAsrsView(tbody, countEl, year, tokens){
     });
   });
   const line = (label, arr, cls) => `<tr class="asrs-sum${cls ? " " + cls : ""}"><td colspan="2">${label}</td>${arr.map(v => `<td class="num">${num(v)}</td>`).join("")}<td class="num computed">${num(sumArr(arr))}</td></tr>`;
-  html += line("儲位服務收入（租金＋超板費）", store) + line("ASRS服務收入（稼動費）", svc) + line("合計", store.map((v, i) => v + svc[i]), "strong");
+  html += line("儲位服務收入（租金＋超板費）", store) + (ASRS_ACTFEE_ON ? line("ASRS服務收入（稼動費）", svc) : "") + line("合計", store.map((v, i) => v + svc[i]), "strong");
   tbody.innerHTML = html;
   if (!tbody._asrsBound){
     tbody._asrsBound = true;
@@ -7863,7 +8084,7 @@ function buildExportSheets(exportOpts){
   sheets.push({ name: `月別總表-管理費(${yearLabel})`, header: monthlyHeader, colFmt: monthlyColFmt, rows: buildMonthlyExportRows(rentEquipSplit.main, mgmtValueFn) });
   sheets.push({ name: `月別總表-設備(${yearLabel})`, header: monthlyHeader, colFmt: monthlyColFmt, rows: buildMonthlyExportRows(rentEquipSplit.equip, rentValueFn) });
   sheets.push({ name: `月別總表-總覽(${yearLabel})`, header: monthlyHeader, colFmt: monthlyColFmt, rows: buildMonthlyExportRows(signedLeases().filter(r => !isAsrs(r)), combinedValueFn) });
-  { const ar = asrsExportRows(years, monthInRange); if (ar.length) sheets.push({ name: `月別總表-ASRS(${yearLabel})`, header: ["年度","園區","客戶／項目","1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月","全年合計"], colFmt: monthlyColFmt, rows: ar }); }
+  if (ASRS_ON){ const ar = asrsExportRows(years, monthInRange); if (ar.length) sheets.push({ name: `月別總表-ASRS(${yearLabel})`, header: ["年度","園區","客戶／項目","1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月","全年合計"], colFmt: monthlyColFmt, rows: ar }); }
 
   if (HEAD_LEASES.length){
     sheets.push(buildHeadLeaseSheet());
@@ -11208,6 +11429,7 @@ document.addEventListener("keydown", async (ev)=>{
     if (b && b.style.display !== "none"){ ev.preventDefault(); b.click(); }
     return;
   }
+  if (isOpen("atOverlay")){ ev.preventDefault(); click("atEdCancel"); return; }
   if (isOpen("amendOverlay")){ ev.preventDefault(); click("amCancel"); return; }
   if (isOpen("importOverlay")){
     ev.preventDefault();
