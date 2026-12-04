@@ -6373,7 +6373,13 @@ function vacSpaces(b, leases, bookings, T){
     return (used > 0 && used < (Number(l.area) || 0) - 0.5) ? { used, rest:(Number(l.area) || 0) - used } : null;
   };
   const addRest = (l, seq, part) => { if (part) rows.push({ id:l.id + "#rest", name:l.label + "（剩餘）", area:part.rest, status:"free", seq:seq + 0.5, order:0, sortDate:"", isRest:true }); };
-  const upOf = id => { const x = upList.find(y => has(y, id)); return x ? { client:x.client, start:x.start, conflict:vacOverlapClients(x, [id], leases, bookings) } : null; };
+  // 單元接下來會有誰進來：已簽約、還沒起租的租約優先（較早起租的那一筆）；沒有的話才看預計進駐
+  const upOf = id => {
+    const sg = leases.filter(r => has(r, id) && parseLocalDate(r.start) > day).sort((a, c) => String(a.start).localeCompare(String(c.start)))[0];
+    const x = upList.find(y => has(y, id));
+    if (sg && (!x || String(sg.start) <= String(x.start))) return { client:sg.client, start:sg.start, conflict:[], signed:true };
+    return x ? { client:x.client, start:x.start, conflict:vacOverlapClients(x, [id], leases, bookings) } : null;
+  };
   collectBuildingLeaves(b).forEach((l, seq)=>{
     if (l.selfUse){ rows.push({ id:l.id, name:l.label, area:l.area, status:"self", seq, order:4, sortDate:"" }); return; }
     const actives = leases.filter(r => has(r, l.id) && parseLocalDate(r.start) <= day && endOf(r) >= day);
@@ -6433,7 +6439,7 @@ function vacOccSpacesHtml(sp){
   const rows = [...sp.rows].sort((a,c)=> a.seq - c.seq);
   let html = "";
   if (rows.length){
-    const upHtml = u => !u ? "" : (u.conflict.length
+    const upHtml = u => !u ? "" : u.signed ? `<span class="vac-up">→ ${dateText(u.start)} ${escHtml(u.client)} 起租（已簽約）</span>` : (u.conflict.length
       ? `<span class="vac-od">⚠ ${monthText(u.start)} ${escHtml(u.client)} 預計進駐，與 ${escHtml(u.conflict.join("、"))} 租期重疊</span>`
       : `<span class="vac-up">→ ${monthText(u.start)} ${escHtml(u.client)} 預計進駐</span>`);
     html += `<div class="vac-tbl-wrap"><table class="vac-tbl"><thead><tr><th>空間</th><th class="num">坪數</th><th>狀態</th><th>客戶</th><th>租約到期日</th></tr></thead><tbody>`
